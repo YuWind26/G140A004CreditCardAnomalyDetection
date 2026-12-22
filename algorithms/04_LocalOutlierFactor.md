@@ -39,7 +39,7 @@ from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import RobustScaler
 
 # 1. Load & deduplicate
-df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+df = pd.read_csv("data/creditcard.csv").drop_duplicates().reset_index(drop=True)
 df["LogAmount"] = np.log1p(df["Amount"])
 df["HourSin"] = np.sin(2 * np.pi * (df["Time"] % 86400) / 86400)
 df["HourCos"] = np.cos(2 * np.pi * (df["Time"] % 86400) / 86400)
@@ -83,3 +83,18 @@ print(f"Test PR-AUC : {average_precision_score(y_test, test_scores):.4f}")
 print(f"Test ROC-AUC: {roc_auc_score(y_test, test_scores):.4f}")
 print(classification_report(y_test, test_pred, digits=4))
 ```
+
+## Real Evaluation Results & Visualization
+
+Evaluated on deduplicated `data/creditcard.csv` (`283,726` unique rows; stratified 60/20/20 Train/Val/Test split; `novelty=True` fit on a `30,000`-row normal training subsample with `RobustScaler`; Val-tuned F1 threshold evaluated on `56,746` test rows with `95` true frauds):
+
+| Rank | PR-AUC | ROC-AUC | F1-Score | Precision | Recall | TP / FP / FN | Execution Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **7 / 10** | `0.4274` | `0.9509` | `0.5424` | `0.5854` | `0.5053` | `48 / 34 / 47` | `59.88` |
+
+![Local Outlier Factor Evaluation](../assets/charts/algorithms/04_LocalOutlierFactor.png)
+
+- **Solid Mid-Tier Semi-Supervised Result:** Catches `48/95` frauds (`50.53%` recall) with `58.54%` precision (`34` FP), substantially beating Isolation Forest, Autoencoder, and SGD OC-SVM on PR-AUC (`0.4274`).
+- **Runtime Bottleneck (`59.88s`):** Even with a `30,000`-row normal reference subsample, Manhattan $k$-NN queries across 30 dimensions are `2.4×` slower than GMM and `6×` slower than LightGBM.
+- **Local Density Advantage:** Panel B maintains usable precision up to ~`50%` recall before dropping sharply as frauds overlapping denser legitimate neighborhoods become indistinguishable.
+

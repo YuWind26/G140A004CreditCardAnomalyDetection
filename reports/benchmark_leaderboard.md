@@ -24,6 +24,12 @@
 | 9 | **01. Isolation Forest** | Semi-Supervised | **0.1196** | 0.9523 | 0.2230 | 0.1642 | 0.3474 | 33 | 168 | 62 | 5.98 |
 | 10 | **05. SGD One-Class SVM** | Semi-Supervised | **0.0990** | 0.9453 | 0.1800 | 0.1171 | 0.3895 | 37 | 279 | 58 | 6.69 |
 
+## Benchmark Visualizations
+
+![10-Algorithm PR-AUC Leaderboard](../assets/charts/benchmark/s11_leaderboard_prauc.png)
+
+![PR-AUC vs. Execution Time Efficiency Frontier](../assets/charts/benchmark/s12_speed_vs_prauc.png)
+
 ## Notes
 - **PR-AUC (Average Precision)** is the primary ranking metric; random baseline on the test set is `0.0017`.
 - **F1-Score, Precision, Recall, TP, FP, FN** are evaluated on the untouched Test split (`95` true frauds) using the threshold that maximized F1 on the Validation split.

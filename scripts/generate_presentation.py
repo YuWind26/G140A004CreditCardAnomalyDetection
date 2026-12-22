@@ -7,6 +7,7 @@ from benchmark_results.csv.
 
 import argparse
 import os
+from pathlib import Path
 import warnings
 import numpy as np
 import pandas as pd
@@ -58,11 +59,25 @@ C_CRIMSON = RGBColor(0xC8, 0x3E, 0x37)
 C_DARK_TEXT_SUB = RGBColor(0xCB, 0xD5, 0xE1)
 C_DARK_RULE = RGBColor(0x33, 0x41, 0x55)
 
+ROOT = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT / "data" / "creditcard.csv"
+RESULTS_CSV = ROOT / "reports" / "benchmark_results.csv"
+CHART_EDA_DIR = ROOT / "assets" / "charts" / "eda"
+CHART_ALGO_DIR = ROOT / "assets" / "charts" / "algorithms"
+CHART_BENCH_DIR = ROOT / "assets" / "charts" / "benchmark"
+OUT_PPTX = ROOT / "presentation" / "CreditCard_Anomaly_Detection.pptx"
+
 FONT = "Segoe UI"
-CHART_DIR = "charts"
-OUT_PPTX = "CreditCard_Anomaly_Detection.pptx"
 SEED = 42
 TOTAL_SLIDES = 13
+
+
+def chart_path(filename: str) -> str:
+    if filename.startswith(("s03_", "s04_", "s05_")):
+        return str(CHART_EDA_DIR / filename)
+    if filename.startswith(("s06_", "s07_", "s08_")):
+        return str(CHART_ALGO_DIR / filename)
+    return str(CHART_BENCH_DIR / filename)
 
 
 def configure_matplotlib():
@@ -93,7 +108,9 @@ def despine(ax):
 
 
 def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
-    os.makedirs(CHART_DIR, exist_ok=True)
+    CHART_EDA_DIR.mkdir(parents=True, exist_ok=True)
+    CHART_ALGO_DIR.mkdir(parents=True, exist_ok=True)
+    CHART_BENCH_DIR.mkdir(parents=True, exist_ok=True)
     configure_matplotlib()
 
     # -------------------------------------------------------------------------
@@ -148,7 +165,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
         arrowprops=dict(arrowstyle="->", color=HEX_CRIMSON, lw=1.4, connectionstyle="arc3,rad=-0.15"),
     )
     fig.tight_layout()
-    fig.savefig(os.path.join(CHART_DIR, "s03_class_imbalance.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
+    fig.savefig(chart_path("s03_class_imbalance.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -203,7 +220,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
     ax2.legend(frameon=False, fontsize=8.8, loc="upper right")
 
     fig.tight_layout(h_pad=1.6)
-    fig.savefig(os.path.join(CHART_DIR, "s04_amount_time.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
+    fig.savefig(chart_path("s04_amount_time.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -249,7 +266,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
     ax2.legend(frameon=False, fontsize=8.5, loc="upper left")
 
     fig.tight_layout(w_pad=1.6)
-    fig.savefig(os.path.join(CHART_DIR, "s05_discriminative_features.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
+    fig.savefig(chart_path("s05_discriminative_features.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -313,7 +330,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
     ax.text(5.45, 0.18, "Numbers denote real Test PR-AUC from Step 13 benchmark (random baseline = 0.0017).",
             ha="center", va="center", fontsize=8.8, color=HEX_SLATE)
     fig.tight_layout()
-    fig.savefig(os.path.join(CHART_DIR, "s06_taxonomy_quadrant.png"), dpi=300, bbox_inches="tight", pad_inches=0.10)
+    fig.savefig(chart_path("s06_taxonomy_quadrant.png"), dpi=300, bbox_inches="tight", pad_inches=0.10)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -356,7 +373,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
         )
 
     fig.tight_layout()
-    fig.savefig(os.path.join(CHART_DIR, "s07_unsupervised_overview.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(chart_path("s07_unsupervised_overview.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -392,7 +409,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
 
     ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.48, 1.01), fontsize=8.8)
     fig.tight_layout()
-    fig.savefig(os.path.join(CHART_DIR, "s08_supervised_overview.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(chart_path("s08_supervised_overview.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -455,7 +472,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
         highlight_cell="NONE",
     )
     fig.subplots_adjust(left=0.14, right=0.98, bottom=0.22, wspace=0.48)
-    fig.savefig(os.path.join(CHART_DIR, "s09_confusion_matrix_paradox.png"), dpi=300, bbox_inches="tight", pad_inches=0.15)
+    fig.savefig(chart_path("s09_confusion_matrix_paradox.png"), dpi=300, bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -546,7 +563,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
     ax2.grid(True, linestyle="--", alpha=0.3, color=HEX_HAIRLINE)
 
     fig.tight_layout(w_pad=1.6)
-    fig.savefig(os.path.join(CHART_DIR, "s10_real_pr_vs_roc.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
+    fig.savefig(chart_path("s10_real_pr_vs_roc.png"), dpi=300, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -598,7 +615,7 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
     ]
     ax.legend(handles=leg, frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.8)
     fig.tight_layout()
-    fig.savefig(os.path.join(CHART_DIR, "s11_leaderboard_prauc.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(chart_path("s11_leaderboard_prauc.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -670,10 +687,10 @@ def generate_all_charts(df_raw: pd.DataFrame, lb: pd.DataFrame):
     ]
     ax.legend(handles=legend_handles, frameon=False, ncol=4, loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.3)
     fig.tight_layout()
-    fig.savefig(os.path.join(CHART_DIR, "s12_speed_vs_prauc.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(chart_path("s12_speed_vs_prauc.png"), dpi=300, bbox_inches="tight", pad_inches=0.14)
     plt.close(fig)
 
-    print("All 10 high-res (300 DPI) charts generated in charts/.")
+    print("All 10 high-res (300 DPI) charts generated in assets/charts/.")
 
 
 # =============================================================================
@@ -879,7 +896,7 @@ def build_presentation(lb: pd.DataFrame):
         "Fraud Represents Just 0.1727% of Transactions—a 578 : 1 Imbalance",
         crimson_bar=True,
     )
-    s3.shapes.add_picture(os.path.join(CHART_DIR, "s03_class_imbalance.png"),
+    s3.shapes.add_picture(chart_path("s03_class_imbalance.png"),
                           Inches(0.65), Inches(1.55), width=Inches(7.35))
 
     # Right column: KPI + 3 short bullets
@@ -914,7 +931,7 @@ def build_presentation(lb: pd.DataFrame):
         ("Diurnal Vulnerability:", "Legit volume drops sharply overnight while fraud persists."),
     ], size=11.8, space_after=13, accent=C_SLATE_BLUE)
 
-    s4.shapes.add_picture(os.path.join(CHART_DIR, "s04_amount_time.png"),
+    s4.shapes.add_picture(chart_path("s04_amount_time.png"),
                           Inches(5.38), Inches(1.48), width=Inches(7.30))
 
     add_editorial_footer(s4, 4, "Source: creditcard.csv (48-hour span: 0–172,792 seconds; $0–$25,691.16)")
@@ -929,7 +946,7 @@ def build_presentation(lb: pd.DataFrame):
         "V17, V14, and V12 Drive Strongest Fraud Separation Across PCA Space",
         crimson_bar=True,
     )
-    s5.shapes.add_picture(os.path.join(CHART_DIR, "s05_discriminative_features.png"),
+    s5.shapes.add_picture(chart_path("s05_discriminative_features.png"),
                           Inches(0.65), Inches(1.62), width=Inches(7.95))
 
     add_kpi_callout(s5, 8.92, 1.75, 3.75, "r = +0.97", "Fraud-Only V17–V18 Collinearity",
@@ -959,7 +976,7 @@ def build_presentation(lb: pd.DataFrame):
         ("Hybrid Potential:", "GMM density scores can enrich tree ensembles for zero-day defense."),
     ], size=12, space_after=18, accent=C_SLATE_BLUE)
 
-    s6.shapes.add_picture(os.path.join(CHART_DIR, "s06_taxonomy_quadrant.png"),
+    s6.shapes.add_picture(chart_path("s06_taxonomy_quadrant.png"),
                           Inches(5.32), Inches(1.52), width=Inches(7.36))
 
     add_editorial_footer(s6, 6, "Source: Step 13 Benchmark (benchmark_results.csv; Test PR-AUC shown in quadrant)")
@@ -973,7 +990,7 @@ def build_presentation(lb: pd.DataFrame):
         "03  |  Unsupervised / Semi-Supervised Models",
         "GMM Leads Semi-Supervised Models at 0.6943 PR-AUC; Others Lag Below 0.43",
     )
-    s7.shapes.add_picture(os.path.join(CHART_DIR, "s07_unsupervised_overview.png"),
+    s7.shapes.add_picture(chart_path("s07_unsupervised_overview.png"),
                           Inches(0.65), Inches(1.60), width=Inches(7.65))
 
     add_kpi_callout(s7, 8.62, 1.72, 4.05, "0.10–0.69", "Semi-Supervised PR-AUC Range",
@@ -1007,7 +1024,7 @@ def build_presentation(lb: pd.DataFrame):
         ("Focal-Loss MLP (#2 PR-AUC):", "Matches GBDTs (0.8561) but runs ~10x slower (94.0s)."),
     ], size=11.6, space_after=13, accent=C_CRIMSON)
 
-    s8.shapes.add_picture(os.path.join(CHART_DIR, "s08_supervised_overview.png"),
+    s8.shapes.add_picture(chart_path("s08_supervised_overview.png"),
                           Inches(5.15), Inches(1.56), width=Inches(7.55))
 
     add_editorial_footer(s8, 8, "Source: Step 13 Benchmark (benchmark_results.csv; thresholds tuned on Validation)")
@@ -1022,7 +1039,7 @@ def build_presentation(lb: pd.DataFrame):
         "A Dummy Classifier Scores 99.83% Accuracy While Missing All 95 Test Frauds",
         crimson_bar=True,
     )
-    s9.shapes.add_picture(os.path.join(CHART_DIR, "s09_confusion_matrix_paradox.png"),
+    s9.shapes.add_picture(chart_path("s09_confusion_matrix_paradox.png"),
                           Inches(0.65), Inches(1.70), width=Inches(7.90))
 
     add_kpi_callout(s9, 8.88, 1.78, 3.80, "0.00% Recall", "Despite 99.83% Accuracy",
@@ -1053,7 +1070,7 @@ def build_presentation(lb: pd.DataFrame):
         ("F1-Score (Harmonic Mean):", "Balances alert purity and fraud capture at the tuned cutoff."),
     ], size=12, space_after=18, accent=C_SLATE_BLUE)
 
-    s10.shapes.add_picture(os.path.join(CHART_DIR, "s10_real_pr_vs_roc.png"),
+    s10.shapes.add_picture(chart_path("s10_real_pr_vs_roc.png"),
                            Inches(5.18), Inches(1.66), width=Inches(7.52))
 
     add_editorial_footer(s10, 10, "Source: Real Test Split ROC & PR curves computed on creditcard.csv (seed=42)")
@@ -1068,7 +1085,7 @@ def build_presentation(lb: pd.DataFrame):
         "LightGBM Tops the 10-Model Leaderboard at 0.8578 PR-AUC and 0.8636 F1",
         crimson_bar=True,
     )
-    s11.shapes.add_picture(os.path.join(CHART_DIR, "s11_leaderboard_prauc.png"),
+    s11.shapes.add_picture(chart_path("s11_leaderboard_prauc.png"),
                            Inches(0.65), Inches(1.50), width=Inches(8.55))
 
     add_kpi_callout(s11, 9.42, 1.72, 3.28, "0.8578", "#1 LightGBM PR-AUC",
@@ -1101,7 +1118,7 @@ def build_presentation(lb: pd.DataFrame):
         ("Fast Anomaly Screening:", "Isolation Forest runs in 5.98s, suited only as a meta-feature."),
     ], size=11.8, space_after=16, accent=C_SLATE_BLUE)
 
-    s12.shapes.add_picture(os.path.join(CHART_DIR, "s12_speed_vs_prauc.png"),
+    s12.shapes.add_picture(chart_path("s12_speed_vs_prauc.png"),
                            Inches(5.12), Inches(1.56), width=Inches(7.58))
 
     add_editorial_footer(s12, 12, "Source: Step 13 wall-clock execution times vs. Test PR-AUC (benchmark_results.csv)")
@@ -1153,7 +1170,8 @@ def build_presentation(lb: pd.DataFrame):
         dark=True,
     )
 
-    prs.save(OUT_PPTX)
+    OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(str(OUT_PPTX))
     print(f"Saved executive presentation: {OUT_PPTX} ({len(prs.slides)} slides)")
 
 
@@ -1162,9 +1180,9 @@ def main():
     parser.add_argument("--skip-charts", action="store_true")
     args = parser.parse_args()
 
-    lb = pd.read_csv("benchmark_results.csv")
+    lb = pd.read_csv(RESULTS_CSV)
     if not args.skip_charts:
-        df_raw = pd.read_csv("creditcard.csv")
+        df_raw = pd.read_csv(DATA_PATH)
         generate_all_charts(df_raw, lb)
     build_presentation(lb)
 

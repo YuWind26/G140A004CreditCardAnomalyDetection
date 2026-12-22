@@ -41,7 +41,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import RobustScaler
 
 # 1. Load & deduplicate
-df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+df = pd.read_csv("data/creditcard.csv").drop_duplicates().reset_index(drop=True)
 df["LogAmount"] = np.log1p(df["Amount"])
 df["HourSin"] = np.sin(2 * np.pi * (df["Time"] % 86400) / 86400)
 df["HourCos"] = np.cos(2 * np.pi * (df["Time"] % 86400) / 86400)
@@ -76,3 +76,18 @@ print(f"Test PR-AUC : {average_precision_score(y_test, test_scores):.4f}")
 print(f"Test ROC-AUC: {roc_auc_score(y_test, test_scores):.4f}")
 print(classification_report(y_test, test_pred, digits=4))
 ```
+
+## Real Evaluation Results & Visualization
+
+Evaluated on deduplicated `data/creditcard.csv` (`283,726` unique rows; stratified 60/20/20 Train/Val/Test split; `RobustScaler → Nystroem(400) → SGDOneClassSVM` trained strictly on normal `Class == 0` rows; Val-tuned F1 threshold evaluated on `56,746` test rows with `95` true frauds):
+
+| Rank | PR-AUC | ROC-AUC | F1-Score | Precision | Recall | TP / FP / FN | Execution Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **10 / 10** | `0.0990` | `0.9453` | `0.1800` | `0.1171` | `0.3895` | `37 / 279 / 58` | `6.69` |
+
+![Scalable One-Class SVM Evaluation](../assets/charts/algorithms/05_SGDOneClassSVM.png)
+
+- **Fast Linear-Time Execution (`6.69s`):** Nyström RBF approximation makes OC-SVM tractable across `170k` normal training rows (second-fastest model overall).
+- **Severe False-Alarm Rate:** Panel A shows `279` false positives (`11.71%` precision) for `37` caught frauds (`38.95%` recall), yielding the lowest PR-AUC (`0.0990`) despite a deceptive `0.9453` ROC-AUC in Panel C.
+- **Boundary Sensitivity:** A single global RBF enclosing hypersphere struggles with heavy-tailed normal outliers in 30D PCA space compared to multi-modal density estimation (GMM).
+

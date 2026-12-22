@@ -46,7 +46,7 @@ np.random.seed(42)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # 1. Load, deduplicate & engineer features
-df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+df = pd.read_csv("data/creditcard.csv").drop_duplicates().reset_index(drop=True)
 df["LogAmount"] = np.log1p(df["Amount"])
 df["HourSin"] = np.sin(2 * np.pi * (df["Time"] % 86400) / 86400)
 df["HourCos"] = np.cos(2 * np.pi * (df["Time"] % 86400) / 86400)
@@ -122,3 +122,18 @@ print(f"Test PR-AUC : {average_precision_score(y_test, test_scores):.4f}")
 print(f"Test ROC-AUC: {roc_auc_score(y_test, test_scores):.4f}")
 print(classification_report(y_test, test_pred, digits=4))
 ```
+
+## Real Evaluation Results & Visualization
+
+Evaluated on deduplicated `data/creditcard.csv` (`283,726` unique rows; stratified 60/20/20 Train/Val/Test split; PyTorch CUDA trained strictly on normal `Class == 0` rows; Val-tuned F1 threshold evaluated on `56,746` untouched test rows with `95` true frauds):
+
+| Rank | PR-AUC | ROC-AUC | F1-Score | Precision | Recall | TP / FP / FN | Execution Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **8 / 10** | `0.1313` | `0.9527` | `0.2235` | `0.1521` | `0.4211` | `40 / 223 / 55` | `78.15` |
+
+![Deep Autoencoder Evaluation](../assets/charts/algorithms/02_DeepAutoencoder.png)
+
+- **Modest Gain Over Isolation Forest:** Captures `40/95` frauds (`42.1%` recall vs. `34.7%` for iForest) with `0.1313` PR-AUC, though `223` normal outliers also produce high reconstruction error.
+- **High ROC-AUC Illusion:** Despite a `0.9527` ROC-AUC in Panel C, Panel B's PR curve stays near the bottom-left because legitimate heavy-tailed transactions (`kurtosis` up to `933`) generate substantial reconstruction residuals.
+- **Best Role:** Combine per-feature reconstruction errors with supervised GBDTs rather than deploying reconstruction loss as a standalone fraud classifier.
+

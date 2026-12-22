@@ -7,6 +7,7 @@ Outputs:
   - benchmark_leaderboard.md
 """
 
+from pathlib import Path
 import time
 import warnings
 import numpy as np
@@ -40,6 +41,11 @@ from catboost import CatBoostClassifier
 from imblearn.ensemble import BalancedRandomForestClassifier
 
 warnings.filterwarnings("ignore")
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT / "data" / "creditcard.csv"
+RESULTS_CSV = ROOT / "reports" / "benchmark_results.csv"
+LEADERBOARD_MD = ROOT / "reports" / "benchmark_leaderboard.md"
 
 SEED = 42
 np.random.seed(SEED)
@@ -151,7 +157,7 @@ def main():
     t_load = time.perf_counter()
 
     # 1. Load & deduplicate to prevent train/test leakage
-    df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+    df = pd.read_csv(DATA_PATH).drop_duplicates().reset_index(drop=True)
     feature_cols = ["Time"] + [f"V{i}" for i in range(1, 29)] + ["Amount"]
     X = df[feature_cols].copy()
     y = df["Class"].to_numpy(dtype=int)
@@ -484,7 +490,8 @@ def main():
     lb = pd.DataFrame(results).sort_values("PR-AUC", ascending=False).reset_index(drop=True)
     lb.insert(0, "Rank", range(1, len(lb) + 1))
 
-    lb.to_csv("benchmark_results.csv", index=False)
+    RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
+    lb.to_csv(RESULTS_CSV, index=False)
 
     md_lines = [
         "# Credit Card Anomaly Detection — 10-Algorithm Benchmark Leaderboard",
@@ -512,18 +519,24 @@ def main():
 
     md_lines.extend([
         "",
+        "## Benchmark Visualizations",
+        "",
+        "![10-Algorithm PR-AUC Leaderboard](../assets/charts/benchmark/s11_leaderboard_prauc.png)",
+        "",
+        "![PR-AUC vs. Execution Time Efficiency Frontier](../assets/charts/benchmark/s12_speed_vs_prauc.png)",
+        "",
         "## Notes",
         "- **PR-AUC (Average Precision)** is the primary ranking metric; random baseline on the test set is `0.0017`.",
         "- **F1-Score, Precision, Recall, TP, FP, FN** are evaluated on the untouched Test split (`95` true frauds) using the threshold that maximized F1 on the Validation split.",
         "- Semi-supervised models (`01`–`05`) were trained exclusively on normal (`Class == 0`) training transactions (`04. Local Outlier Factor` used a `30,000`-row normal reference subsample for tractable runtime).",
     ])
 
-    with open("benchmark_leaderboard.md", "w", encoding="utf-8") as f:
+    with open(LEADERBOARD_MD, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines) + "\n")
 
     print("\n=== FINAL LEADERBOARD (SORTED BY PR-AUC) ===")
     print(lb.to_string(index=False))
-    print("\nSaved: benchmark_results.csv and benchmark_leaderboard.md")
+    print(f"\nSaved: {RESULTS_CSV} and {LEADERBOARD_MD}")
 
 
 if __name__ == "__main__":

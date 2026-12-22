@@ -40,7 +40,7 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 
 # 1. Load & deduplicate to prevent leakage
-df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+df = pd.read_csv("data/creditcard.csv").drop_duplicates().reset_index(drop=True)
 df["LogAmount"] = np.log1p(df["Amount"])
 df["HourSin"] = np.sin(2 * np.pi * (df["Time"] % 86400) / 86400)
 df["HourCos"] = np.cos(2 * np.pi * (df["Time"] % 86400) / 86400)
@@ -81,3 +81,18 @@ print(f"Test PR-AUC : {average_precision_score(y_test, test_scores):.4f}")
 print(f"Test ROC-AUC: {roc_auc_score(y_test, test_scores):.4f}")
 print(classification_report(y_test, test_pred, digits=4))
 ```
+
+## Real Evaluation Results & Visualization
+
+Evaluated on deduplicated `data/creditcard.csv` (`283,726` unique rows; stratified 60/20/20 Train/Val/Test split; `RobustScaler` fit strictly on normal training rows; Val-tuned F1 threshold evaluated on `56,746` untouched test rows with `95` true frauds):
+
+| Rank | PR-AUC | ROC-AUC | F1-Score | Precision | Recall | TP / FP / FN | Execution Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **9 / 10** | `0.1196` | `0.9523` | `0.2230` | `0.1642` | `0.3474` | `33 / 168 / 62` | `5.98` |
+
+![Isolation Forest Evaluation](../assets/charts/algorithms/01_IsolationForest.png)
+
+- **Fastest Overall Execution (`5.98s`):** Trains and scores `283k` rows in under 6 seconds with zero fraud labels, making it ideal as an unsupervised anomaly score meta-feature.
+- **Classic ROC vs. PR Divergence:** Panel C shows a seemingly high `0.9523` ROC-AUC, while Panel B immediately exposes the low `0.1196` PR-AUC caused by `168` false positives at the validation-tuned threshold.
+- **Axis-Aligned Limitation:** Random single-feature splits isolate extreme tail frauds (`33` TP) but confuse heavy-tailed legitimate outliers with fraud (`62` FN).
+

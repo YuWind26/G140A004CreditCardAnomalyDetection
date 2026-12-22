@@ -48,7 +48,7 @@ np.random.seed(42)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # 1. Load, deduplicate & engineer features
-df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+df = pd.read_csv("data/creditcard.csv").drop_duplicates().reset_index(drop=True)
 df["LogAmount"] = np.log1p(df["Amount"])
 df["IsMicroAmt"] = (df["Amount"] <= 1.0).astype(float)
 df["HourSin"] = np.sin(2 * np.pi * (df["Time"] % 86400) / 86400)
@@ -151,3 +151,18 @@ print(f"Test PR-AUC    : {average_precision_score(y_test, test_probs):.4f}")
 print(f"Test ROC-AUC   : {roc_auc_score(y_test, test_probs):.4f}")
 print(classification_report(y_test, test_pred, digits=4))
 ```
+
+## Real Evaluation Results & Visualization
+
+Evaluated on deduplicated `data/creditcard.csv` (`283,726` unique rows; stratified 60/20/20 Train/Val/Test split; `RobustScaler` fit strictly on Train; PyTorch CUDA with `FocalLoss(alpha=0.85, gamma=2.0)` and Val PR-AUC checkpointing; evaluated on `56,746` test rows with `95` true frauds):
+
+| Rank | PR-AUC | ROC-AUC | F1-Score | Precision | Recall | TP / FP / FN | Execution Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **2 / 10** | `0.8561` | `0.9586` | `0.8182` | `0.8889` | `0.7579` | `72 / 9 / 23` | `94.00` |
+
+![Focal-Loss MLP Evaluation](../assets/charts/algorithms/10_FocalLossMLP.png)
+
+- **#2 Overall PR-AUC (`0.8561`):** Virtually ties `#1 LightGBM` (`0.8578`, within `0.0017`), proving Focal Loss (`(1 − p_t)^2`) suppresses `99.83%` easy legitimate gradients without needing SMOTE.
+- **Precision-Focused Operating Point:** Catches `72/95` frauds (`75.79%` recall) with only `9` false positives (`88.89%` precision); note Panel C's lower ROC-AUC (`0.9586`) occurs in the far-right low-confidence tail, whereas Panel B stays strong in the high-precision regime.
+- **Speed vs. Diversity Trade-Off:** Runs ~`9.6×` slower (`94.00s`) than LightGBM (`9.75s`), making it most valuable as a smooth, non-tree stacking partner alongside GBDTs.
+

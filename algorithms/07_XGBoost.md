@@ -42,7 +42,7 @@ from sklearn.model_selection import train_test_split
 from xgboost import XGBClassifier
 
 # 1. Load & deduplicate
-df = pd.read_csv("creditcard.csv").drop_duplicates().reset_index(drop=True)
+df = pd.read_csv("data/creditcard.csv").drop_duplicates().reset_index(drop=True)
 df["LogAmount"] = np.log1p(df["Amount"])
 df["IsMicroAmt"] = (df["Amount"] <= 1.0).astype(int)
 df["HourSin"] = np.sin(2 * np.pi * (df["Time"] % 86400) / 86400)
@@ -92,3 +92,18 @@ print(f"Test PR-AUC   : {average_precision_score(y_test, test_probs):.4f}")
 print(f"Test ROC-AUC  : {roc_auc_score(y_test, test_probs):.4f}")
 print(classification_report(y_test, test_pred, digits=4))
 ```
+
+## Real Evaluation Results & Visualization
+
+Evaluated on deduplicated `data/creditcard.csv` (`283,726` unique rows; stratified 60/20/20 Train/Val/Test split; `RobustScaler` on `Time` & `Amount` fit strictly on Train; `hist` + `max_delta_step=2`; Val-tuned F1 cutoff evaluated on `56,746` untouched test rows with `95` true frauds):
+
+| Rank | PR-AUC | ROC-AUC | F1-Score | Precision | Recall | TP / FP / FN | Execution Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **3 / 10** | `0.8514` | `0.9805` | `0.8588` | **`0.9733`** | `0.7684` | `73 / 2 / 22` | `10.48` |
+
+![XGBoost Evaluation](../assets/charts/algorithms/07_XGBoost.png)
+
+- **Highest Precision of All 10 Models (`97.33%`):** Panel A shows only **`2` false positives** across `56,651` normal test transactions while still catching `73/95` frauds (`76.84%` recall).
+- **Nearly Tied for #1 on PR-AUC & F1:** Trails LightGBM by just `0.0064` PR-AUC (`0.8514` vs. `0.8578`) and `0.0048` F1 (`0.8588` vs. `0.8636`) in a comparable `10.48s`.
+- **Ideal Low-Friction Choice:** Best deployment pick when minimizing false declines on legitimate cardholders is the top operational priority.
+
