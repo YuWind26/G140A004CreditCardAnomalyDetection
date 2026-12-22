@@ -1,2 +1,7 @@
 # Large dataset exceeding GitHub's 100MB file size limit
 creditcard.csv
+
+# Temporary training logs and Python bytecode
+catboost_info/
+__pycache__/
+*.pyc
