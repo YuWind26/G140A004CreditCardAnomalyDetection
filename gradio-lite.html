@@ -3,88 +3,194 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gradio Lite — Credit Card Anomaly Detection (G140A004)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500&family=Plus+Jakarta+Sans:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.css" />
+  <title>Interactive Scorer &amp; Batch CSV Scanner — Credit Card Anomaly Detection (G140A004)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    body { margin: 0; color-scheme: light; background: #f7f5f0; color: #111110; font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }
-    .bar { background: #ffffff; border-bottom: 1px solid #c4bdb0; padding: 14px 26px; display: flex; justify-content: space-between; align-items: center; }
-    .bar-title { font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 500; color: #111110; }
-    .bar a { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #164436; text-decoration: none; border: 1px solid #164436; padding: 6px 11px; border-radius: 5px; font-weight: 600; }
-    .bar a:hover { background: #164436; color: #ffffff; }
-    gradio-lite, .gradio-container, .dark {
-      color-scheme: light !important;
-      --body-background-fill: #f7f5f0 !important;
-      --body-text-color: #111110 !important;
-      --background-fill-primary: #ffffff !important;
-      --block-background-fill: #ffffff !important;
-      --block-label-text-color: #111110 !important;
-      --input-background-fill: #ffffff !important;
-      --input-text-color: #111110 !important;
+    :root {
+      color-scheme: light;
+      --paper: #f7f5f0; --surface: #ffffff; --ink: #111110; --ink-2: #2e2b27; --ink-3: #524d46;
+      --rule: #ddd7cc; --rule-strong: #c4bdb0; --pine: #164436; --pine-soft: #eaf3ef;
+      --oxblood: #8e1f18; --oxblood-soft: #fbeeed; --ochre: #854d0e;
+      --serif: "Newsreader", Georgia, serif; --sans: "Plus Jakarta Sans", -apple-system, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
     }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+    .bar { background: var(--surface); border-bottom: 1px solid var(--rule-strong); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .bar-title { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); }
+    .bar-sub { font-family: var(--mono); font-size: 11px; color: var(--pine); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .bar a { font-family: var(--mono); font-size: 12px; color: var(--pine); text-decoration: none; border: 1px solid var(--pine); padding: 7px 12px; border-radius: 5px; font-weight: 600; }
+    .bar a:hover { background: var(--pine); color: #ffffff; }
+    .wrap { max-width: 1160px; margin: 22px auto 60px; padding: 0 22px; }
+    .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 22px; margin-bottom: 18px; }
+    .card h2 { font-family: var(--serif); font-size: 22px; font-weight: 500; margin: 0 0 6px; color: var(--ink); }
+    .card p.desc { margin: 0 0 16px; color: var(--ink-2); font-size: 13.5px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    label { display: block; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+    input[type="number"], select { width: 100%; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--surface); color: var(--ink); font-family: var(--mono); font-size: 13px; }
+    select { font-family: var(--sans); }
+    input[type="range"] { width: 100%; accent-color: var(--pine); }
+    .btn { background: var(--ink); color: #ffffff; border: 1px solid var(--ink); padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #2c2a27; }
+    .btn-sec { background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .verdict { margin-top: 16px; padding: 16px 18px; border-radius: 7px; border: 1px solid var(--rule-strong); background: var(--pine-soft); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .verdict.fraud { background: var(--oxblood-soft); border-color: #dfb4ae; }
+    .verdict-lbl { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pine); }
+    .verdict.fraud .verdict-lbl { color: var(--oxblood); }
+    .verdict-val { font-family: var(--serif); font-size: 32px; font-weight: 500; color: var(--ink); }
+    .dropzone { border: 1.5px dashed var(--rule-strong); border-radius: 7px; padding: 18px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .tbl-wrap { overflow-x: auto; max-height: 420px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 9px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule-strong); background: var(--surface); position: sticky; top: 0; }
+    td { padding: 8px 9px; border-bottom: 1px solid var(--rule); color: var(--ink); font-family: var(--mono); }
+    .tag-f { color: var(--oxblood); background: var(--oxblood-soft); padding: 2px 7px; border-radius: 3px; font-weight: 700; }
+    .tag-l { color: var(--pine); background: var(--pine-soft); padding: 2px 7px; border-radius: 3px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <span class="bar-title">Credit Card Anomaly Detection · Gradio Lite</span>
-    <a href="index.html">Back to Risk Workbench</a>
-  </div>
-  <gradio-lite>
-import json
-import math
-import gradio as gr
+  <header class="bar">
+    <div>
+      <div class="bar-sub">G140A004 · Instant Browser Inference (Zero-Server Mode)</div>
+      <div class="bar-title">Interactive Anomaly Scorer &amp; CSV Batch Scanner</div>
+    </div>
+    <a href="index.html">&larr; Back to Full Benchmark Desk</a>
+  </header>
 
-MODEL = json.loads(r'''{"feature_cols": ["Time", "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12", "V13", "V14", "V15", "V16", "V17", "V18", "V19", "V20", "V21", "V22", "V23", "V24", "V25", "V26", "V27", "V28", "Amount"], "weights": [-0.153054, 0.016827, 0.054119, -0.033824, 0.608826, 0.12865, -0.110794, 0.010953, -0.200794, -0.160452, -0.649063, -0.080786, 0.112927, -0.296155, -0.682878, -0.185636, -0.268899, -0.048813, 0.000913, 0.07385, -0.257097, 0.369848, 0.734773, -0.072748, 0.179317, -0.103704, 0.023485, -0.372533, -0.026909, 0.044082], "intercept": -8.72452, "time_center": 84816.0, "time_scale": 85122.5, "amount_center": 22.08, "amount_scale": 72.16}''')
-SAMPLES = json.loads(r'''[{"label": "High-Confidence Fraud", "true_class": 1, "best_model_prob": 0.999708, "features": {"Time": 143456.0, "V1": -2.006582, "V2": 3.676577, "V3": -5.463811, "V4": 7.232058, "V5": -1.627859, "V6": -0.996755, "V7": -4.299833, "V8": 2.268867, "V9": -3.651067, "V10": -4.40093, "V11": 4.213213, "V12": -5.737815, "V13": -0.875693, "V14": -8.893726, "V15": -0.562434, "V16": -3.281784, "V17": -4.368986, "V18": -0.736734, "V19": 1.609293, "V20": 0.474414, "V21": 0.713907, "V22": -0.063868, "V23": 0.167947, "V24": -0.449864, "V25": 0.023702, "V26": 0.536905, "V27": 0.485864, "V28": -0.042393, "Amount": 1.0}}, {"label": "Typical Fraud", "true_class": 1, "best_model_prob": 0.992162, "features": {"Time": 93904.0, "V1": -11.320633, "V2": 7.19195, "V3": -13.179083, "V4": 9.099552, "V5": -10.094749, "V6": -2.440115, "V7": -14.184337, "V8": 4.452503, "V9": -6.24196, "V10": -12.618163, "V11": 6.057319, "V12": -15.717607, "V13": 0.117817, "V14": -8.653743, "V15": -2.502554, "V16": -11.231364, "V17": -21.585152, "V18": -9.090892, "V19": 1.171189, "V20": -0.180935, "V21": 1.082235, "V22": -0.350563, "V23": 0.483044, "V24": 0.661133, "V25": -0.396522, "V26": -0.413315, "V27": -0.997548, "V28": -0.235036, "Amount": 37.93}}, {"label": "Subtle / Borderline Fraud", "true_class": 1, "best_model_prob": 0.042132, "features": {"Time": 150494.0, "V1": 1.852889, "V2": 1.069593, "V3": -1.776101, "V4": 4.61741, "V5": 0.770413, "V6": -0.400859, "V7": -0.04097, "V8": 0.08951, "V9": -0.217705, "V10": -0.373927, "V11": -0.688454, "V12": -1.463207, "V13": -1.624155, "V14": -4.252466, "V15": -1.340176, "V16": 1.732873, "V17": 2.934481, "V18": 1.437197, "V19": -1.923309, "V20": -0.288392, "V21": -0.157869, "V22": -0.176244, "V23": 0.027437, "V24": -0.468006, "V25": 0.058063, "V26": 0.148263, "V27": 0.042278, "V28": 0.040573, "Amount": 1.0}}, {"label": "Routine Legitimate ($20)", "true_class": 0, "best_model_prob": 6e-06, "features": {"Time": 2457.0, "V1": 1.162666, "V2": 0.128559, "V3": 0.35639, "V4": 0.656464, "V5": -0.581725, "V6": -0.898399, "V7": -0.102457, "V8": 0.021617, "V9": 0.012831, "V10": -0.07291, "V11": 1.526148, "V12": 0.09193, "V13": -1.582448, "V14": 0.261995, "V15": 0.566491, "V16": 0.69742, "V17": -0.084951, "V18": 0.341121, "V19": 0.020125, "V20": -0.147554, "V21": -0.230959, "V22": -0.828152, "V23": 0.146287, "V24": 0.450061, "V25": 0.094953, "V26": 0.068077, "V27": -0.041121, "V28": 0.022243, "Amount": 19.99}}, {"label": "High-Value Legitimate ($850)", "true_class": 0, "best_model_prob": 1.4e-05, "features": {"Time": 125576.0, "V1": 0.390315, "V2": -3.120823, "V3": -1.926898, "V4": 1.16506, "V5": -1.038376, "V6": 0.124602, "V7": 0.774548, "V8": -0.224534, "V9": 1.636267, "V10": -0.7233, "V11": -1.627553, "V12": 0.201348, "V13": -0.787841, "V14": 0.111198, "V15": -0.560073, "V16": -0.630553, "V17": 0.009464, "V18": 0.152836, "V19": 0.117445, "V20": 1.425583, "V21": 0.600216, "V22": 0.177845, "V23": -0.731439, "V24": 0.638317, "V25": 0.027298, "V26": -0.535741, "V27": -0.12321, "V28": 0.101744, "Amount": 850.0}}]''')
-SAMPLE_MAP = {s["label"]: s for s in SAMPLES}
+  <main class="wrap">
+    <section class="card">
+      <h2>Single Transaction Scorer</h2>
+      <p class="desc">Runs our calibrated Logistic Regression + RobustScaler model trained on <code>creditcard.csv</code> directly in your browser (instant, zero WebAssembly wheel downloads). For the full 5-ensemble Python Gradio app (XGBoost, CatBoost, MLP, Extra Trees, Random Forest), run <code>python app.py</code> locally.</p>
 
-def score_tx(preset_label, amount, v17, v14, v12, v10, v11, v4, threshold):
-    base = dict(SAMPLE_MAP[preset_label]["features"])
-    base["Amount"] = float(amount)
-    base["V17"] = float(v17)
-    base["V14"] = float(v14)
-    base["V12"] = float(v12)
-    base["V10"] = float(v10)
-    base["V11"] = float(v11)
-    base["V4"] = float(v4)
-    z = MODEL["intercept"]
-    for col, w in zip(MODEL["feature_cols"], MODEL["weights"]):
-        v = float(base.get(col, 0.0))
-        if col == "Time":
-            v = (v - MODEL["time_center"]) / MODEL["time_scale"]
-        elif col == "Amount":
-            v = (v - MODEL["amount_center"]) / MODEL["amount_scale"]
-        z += w * v
-    prob = 1.0 / (1.0 + math.exp(-max(-35.0, min(35.0, z))))
-    verdict = "Decline / Step-Up Challenge" if prob >= threshold else "Approve Transaction"
-    tier = "Critical" if prob >= 0.85 else ("High" if prob >= 0.50 else ("Moderate" if prob >= 0.15 else "Low"))
-    return f"### {verdict}\n**Fraud Probability:** `{prob*100:.2f}%` · **Risk Tier:** `{tier}` · **Cutoff:** `{threshold:.2f}`"
+      <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin-bottom:14px;">
+        <div>
+          <label for="preset">Holdout Sample Preset</label>
+          <select id="preset"></select>
+        </div>
+        <div>
+          <label for="thresh">Decision Threshold: <span id="thresh-v" style="color:var(--ink);">0.50</span></label>
+          <input type="range" id="thresh" min="0.01" max="0.99" step="0.01" value="0.50" />
+        </div>
+      </div>
 
-def load_p(label):
-    f = SAMPLE_MAP[label]["features"]
-    return f["Amount"], f["V17"], f["V14"], f["V12"], f["V10"], f["V11"], f["V4"]
+      <div class="grid-4" id="inputs"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="scoreOne()">Score Transaction</button>
+        <button class="btn-sec" onclick="downloadSampleCsv()">Download 5-Row Sample CSV</button>
+      </div>
+      <div id="verdict" class="verdict">Loading model...</div>
+    </section>
 
-d0 = SAMPLES[0]["features"]
-with gr.Blocks(title="Credit Card Anomaly Detection — Gradio Lite") as demo:
-    gr.Markdown("## Interactive Browser Scoring (Gradio Lite WebAssembly)")
-    preset = gr.Dropdown(list(SAMPLE_MAP.keys()), value=SAMPLES[0]["label"], label="Holdout Case Preset")
-    with gr.Row():
-        amt = gr.Number(value=d0["Amount"], label="Amount (USD)")
-        v17 = gr.Number(value=d0["V17"], label="V17")
-        v14 = gr.Number(value=d0["V14"], label="V14")
-        v12 = gr.Number(value=d0["V12"], label="V12")
-    with gr.Row():
-        v10 = gr.Number(value=d0["V10"], label="V10")
-        v11 = gr.Number(value=d0["V11"], label="V11")
-        v4 = gr.Number(value=d0["V4"], label="V4")
-        th = gr.Slider(0.01, 0.99, value=0.50, step=0.01, label="Decision Threshold")
-    btn = gr.Button("Score Transaction", variant="primary")
-    out = gr.Markdown()
-    preset.change(load_p, [preset], [amt, v17, v14, v12, v10, v11, v4])
-    btn.click(score_tx, [preset, amt, v17, v14, v12, v10, v11, v4, th], [out])
+    <section class="card">
+      <h2>Client-Side Batch CSV Anomaly Scanner</h2>
+      <p class="desc">Upload any CSV containing <code>Time</code>, <code>V1</code>–<code>V28</code>, and <code>Amount</code>. Scoring executes locally in your browser without uploading data to external servers.</p>
+      <div class="dropzone">
+        <input type="file" id="csv-file" accept=".csv" />
+        <button class="btn" onclick="scanCsv()">Scan Uploaded CSV</button>
+      </div>
+      <div id="batch-summary" style="margin-top:12px; font-family:var(--mono); font-size:12.5px; color:var(--ink-2);"></div>
+      <div class="tbl-wrap"><table id="batch-tbl"></table></div>
+    </section>
+  </main>
 
-demo.launch()
-  </gradio-lite>
+<script>
+let DATA = null;
+let CUR = {};
+const FIELDS = ["Amount", "Time", "V17", "V14", "V12", "V10", "V11", "V4"];
+
+function sigmoid(z) { return 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z)))); }
+function tier(p) { return p >= 0.85 ? "CRITICAL" : p >= 0.50 ? "HIGH" : p >= 0.15 ? "MODERATE" : "LOW"; }
+
+function predict(feats) {
+  const m = DATA.client_model;
+  let z = m.intercept;
+  for (let i = 0; i < m.feature_cols.length; i++) {
+    const c = m.feature_cols[i];
+    let v = Number(feats[c] || 0);
+    if (c === "Time") v = (v - m.time_center) / m.time_scale;
+    if (c === "Amount") v = (v - m.amount_center) / m.amount_scale;
+    z += m.weights[i] * v;
+  }
+  return sigmoid(z);
+}
+
+function loadPreset(i) {
+  const s = DATA.samples[i];
+  CUR = Object.assign({}, s.features);
+  FIELDS.forEach(f => { document.getElementById("f_" + f).value = Number(CUR[f]).toFixed(f === "Amount" || f === "Time" ? 2 : 4); });
+  scoreOne(s);
+}
+
+function scoreOne(meta) {
+  FIELDS.forEach(f => { CUR[f] = Number(document.getElementById("f_" + f).value || 0); });
+  const th = Number(document.getElementById("thresh").value);
+  const p = predict(CUR);
+  const isF = p >= th;
+  const v = document.getElementById("verdict");
+  v.className = "verdict" + (isF ? " fraud" : "");
+  v.innerHTML = `
+    <div>
+      <div class="verdict-lbl">${isF ? "Decline or Step-Up Challenge" : "Approve Transaction"}</div>
+      <div style="font-size:13px; color:var(--ink-2); margin-top:4px;">Risk Tier: <strong>${tier(p)}</strong> &middot; Threshold: <code>${th.toFixed(2)}</code>${meta ? ` &middot; Ground Truth: <strong>${meta.true_class === 1 ? "Fraud" : "Legit"}</strong>` : ""}</div>
+    </div>
+    <div class="verdict-val">${(p * 100).toFixed(2)}%</div>
+  `;
+}
+
+function downloadSampleCsv() {
+  const cols = DATA.client_model.feature_cols;
+  const lines = [cols.join(",")];
+  DATA.samples.forEach(s => lines.push(cols.map(c => s.features[c]).join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sample_holdout_transactions.csv";
+  a.click();
+}
+
+function scanCsv() {
+  const file = document.getElementById("csv-file").files[0];
+  if (!file) { document.getElementById("batch-summary").textContent = "Please choose a CSV file first (or click 'Download 5-Row Sample CSV' to test)."; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = reader.result.trim().split(/\r?\n/);
+    const hdr = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+    const th = Number(document.getElementById("thresh").value);
+    const t0 = performance.now();
+    const scored = [];
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const vals = lines[i].split(",");
+      const obj = {};
+      hdr.forEach((h, j) => { obj[h] = Number((vals[j] || "0").replace(/^"|"$/g, "")); });
+      const p = predict(obj);
+      scored.push({ row: i - 1, amount: obj.Amount || 0, v17: obj.V17 || 0, v14: obj.V14 || 0, prob: p, flag: p >= th });
+    }
+    const ms = (performance.now() - t0).toFixed(1);
+    const flagged = scored.filter(r => r.flag).length;
+    scored.sort((a, b) => b.prob - a.prob);
+    document.getElementById("batch-summary").textContent = `Scored ${scored.length.toLocaleString()} rows in ${ms} ms · Flagged Fraud: ${flagged} (${(flagged / Math.max(1, scored.length) * 100).toFixed(2)}%) at threshold ${th.toFixed(2)}`;
+    document.getElementById("batch-tbl").innerHTML =
+      `<thead><tr><th>Row</th><th>Amount ($)</th><th>V17</th><th>V14</th><th>Fraud Prob</th><th>Decision</th><th>Tier</th></tr></thead><tbody>` +
+      scored.slice(0, 100).map(r => `<tr><td>${r.row}</td><td>$${r.amount.toFixed(2)}</td><td>${r.v17.toFixed(3)}</td><td>${r.v14.toFixed(3)}</td><td><strong>${(r.prob*100).toFixed(2)}%</strong></td><td><span class="${r.flag ? 'tag-f' : 'tag-l'}">${r.flag ? 'FRAUD' : 'LEGIT'}</span></td><td>${tier(r.prob)}</td></tr>`).join("") +
+      "</tbody>";
+  };
+  reader.readAsText(file);
+}
+
+fetch("site_data.json").then(r => r.json()).then(d => {
+  DATA = d;
+  document.getElementById("inputs").innerHTML = FIELDS.map(f => `<div><label for="f_${f}">${f}</label><input type="number" step="0.01" id="f_${f}" onchange="scoreOne()" /></div>`).join("");
+  const ps = document.getElementById("preset");
+  ps.innerHTML = d.samples.map((s, i) => `<option value="${i}">${s.label} (${s.true_class === 1 ? "Fraud" : "Legit"})</option>`).join("");
+  ps.onchange = () => loadPreset(Number(ps.value));
+  document.getElementById("thresh").oninput = e => {
+    document.getElementById("thresh-v").textContent = Number(e.target.value).toFixed(2);
+    scoreOne();
+  };
+  loadPreset(0);
+});
+</script>
 </body>
 </html>
