@@ -125,21 +125,22 @@ def build_static_site():
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
+      color-scheme: light;
       --paper: #f7f5f0;
-      --paper-deep: #efece4;
+      --paper-deep: #ebe6dc;
       --surface: #ffffff;
-      --ink: #161513;
-      --ink-2: #4a4640;
-      --ink-3: #7d766c;
-      --rule: #e4dfd5;
-      --rule-strong: #cfc8bc;
-      --pine: #1b4d3e;
-      --pine-soft: #eef5f2;
-      --oxblood: #9f2b23;
-      --oxblood-soft: #fbf1f0;
-      --ochre: #965a14;
-      --ochre-soft: #fbf6ec;
-      --slate-accent: #2c4a6e;
+      --ink: #111110;
+      --ink-2: #2e2b27;
+      --ink-3: #524d46;
+      --rule: #ddd7cc;
+      --rule-strong: #c4bdb0;
+      --pine: #164436;
+      --pine-soft: #eaf3ef;
+      --oxblood: #8e1f18;
+      --oxblood-soft: #fbeeed;
+      --ochre: #854d0e;
+      --ochre-soft: #faf3e4;
+      --slate-accent: #224066;
       --serif: "Newsreader", Georgia, "Times New Roman", serif;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
@@ -546,6 +547,10 @@ def build_static_site():
       font-size: 12.5px;
       color: var(--ink);
     }
+    select.clean-select option {
+      background: var(--surface);
+      color: var(--ink);
+    }
 
     /* Financial Statement Tables */
     .tbl-scroll { overflow-x: auto; max-height: 540px; }
@@ -649,8 +654,8 @@ def build_static_site():
       font-size: 12px;
       line-height: 1.5;
     }
-    .prose code { font-family: var(--mono); font-size: 12.2px; background: var(--paper-deep); padding: 1px 5px; border-radius: 3px; }
-    .prose pre code { background: transparent; padding: 0; color: inherit; }
+    .prose code { font-family: var(--mono); font-size: 12.2px; background: var(--paper-deep); color: var(--ink); padding: 1px 5px; border-radius: 3px; }
+    .prose pre code { background: transparent; padding: 0; color: #f3efe8; }
     .prose blockquote { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--pine); background: var(--pine-soft); color: var(--ink-2); border-radius: 0 5px 5px 0; }
     .prose ul { padding-left: 20px; }
 
@@ -1440,11 +1445,21 @@ fetch("site_data.json").then(r => r.json()).then(d => {
   <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.css" />
   <style>
-    body {{ margin: 0; background: #f7f5f0; color: #161513; font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }}
-    .bar {{ background: #ffffff; border-bottom: 1px solid #cfc8bc; padding: 14px 26px; display: flex; justify-content: space-between; align-items: center; }}
-    .bar-title {{ font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 500; }}
-    .bar a {{ font-family: "JetBrains Mono", monospace; font-size: 12px; color: #1b4d3e; text-decoration: none; border: 1px solid #1b4d3e; padding: 6px 11px; border-radius: 5px; }}
-    .bar a:hover {{ background: #1b4d3e; color: #ffffff; }}
+    body {{ margin: 0; color-scheme: light; background: #f7f5f0; color: #111110; font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }}
+    .bar {{ background: #ffffff; border-bottom: 1px solid #c4bdb0; padding: 14px 26px; display: flex; justify-content: space-between; align-items: center; }}
+    .bar-title {{ font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 500; color: #111110; }}
+    .bar a {{ font-family: "JetBrains Mono", monospace; font-size: 12px; color: #164436; text-decoration: none; border: 1px solid #164436; padding: 6px 11px; border-radius: 5px; font-weight: 600; }}
+    .bar a:hover {{ background: #164436; color: #ffffff; }}
+    gradio-lite, .gradio-container, .dark {{
+      color-scheme: light !important;
+      --body-background-fill: #f7f5f0 !important;
+      --body-text-color: #111110 !important;
+      --background-fill-primary: #ffffff !important;
+      --block-background-fill: #ffffff !important;
+      --block-label-text-color: #111110 !important;
+      --input-background-fill: #ffffff !important;
+      --input-text-color: #111110 !important;
+    }}
   </style>
 </head>
 <body>

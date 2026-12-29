@@ -30,34 +30,148 @@ EDITORIAL_HEAD = """
 """
 
 EDITORIAL_CSS = """
-:root {
+:root,
+html,
+body,
+.gradio-container,
+.dark,
+.dark .gradio-container {
+  color-scheme: light !important;
   --paper: #f7f5f0;
   --surface: #ffffff;
-  --ink: #161513;
-  --ink-2: #4a4640;
-  --ink-3: #7d766c;
-  --rule: #e4dfd5;
-  --rule-strong: #cfc8bc;
-  --pine: #1b4d3e;
-  --pine-soft: #eef5f2;
-  --oxblood: #9f2b23;
-  --oxblood-soft: #fbf1f0;
-  --ochre: #965a14;
+  --ink: #111110;
+  --ink-2: #2e2b27;
+  --ink-3: #524d46;
+  --rule: #ddd7cc;
+  --rule-strong: #c4bdb0;
+  --pine: #164436;
+  --pine-soft: #eaf3ef;
+  --oxblood: #8e1f18;
+  --oxblood-soft: #fbeeed;
+  --ochre: #854d0e;
   --serif: "Newsreader", Georgia, serif;
   --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "JetBrains Mono", Consolas, monospace;
+
+  /* Force Gradio light-mode design tokens even when OS/Browser is in Dark Mode */
+  --body-background-fill: #f7f5f0 !important;
+  --body-text-color: #111110 !important;
+  --body-text-color-subdued: #433f3a !important;
+  --background-fill-primary: #ffffff !important;
+  --background-fill-secondary: #f7f5f0 !important;
+  --border-color-primary: #cfc8bc !important;
+  --border-color-accent: #164436 !important;
+  --block-background-fill: #ffffff !important;
+  --block-border-color: #ddd7cc !important;
+  --block-label-background-fill: #f3efe8 !important;
+  --block-label-text-color: #1f1d1a !important;
+  --block-title-text-color: #111110 !important;
+  --block-info-text-color: #433f3a !important;
+  --panel-background-fill: #ffffff !important;
+  --panel-border-color: #ddd7cc !important;
+  --input-background-fill: #ffffff !important;
+  --input-background-fill-focus: #ffffff !important;
+  --input-background-fill-hover: #ffffff !important;
+  --input-border-color: #c4bdb0 !important;
+  --input-text-color: #111110 !important;
+  --input-placeholder-color: #5c564e !important;
+  --table-even-background-fill: #ffffff !important;
+  --table-odd-background-fill: #f8f6f1 !important;
+  --table-row-focus: #eaf3ef !important;
+  --table-border-color: #ddd7cc !important;
+  --table-text-color: #111110 !important;
+  --button-secondary-background-fill: #ffffff !important;
+  --button-secondary-background-fill-hover: #efece4 !important;
+  --button-secondary-text-color: #111110 !important;
+  --button-secondary-border-color: #c4bdb0 !important;
+  --button-primary-background-fill: #141413 !important;
+  --button-primary-background-fill-hover: #2c2a27 !important;
+  --button-primary-text-color: #ffffff !important;
+  --checkbox-background-color: #ffffff !important;
+  --checkbox-border-color: #b8b0a2 !important;
+  --checkbox-label-text-color: #111110 !important;
+  --checkbox-label-background-fill: #f3efe8 !important;
+  --checkbox-label-background-fill-hover: #e7e1d6 !important;
+  --checkbox-label-background-fill-selected: #164436 !important;
+  --checkbox-label-text-color-selected: #ffffff !important;
+  --slider-color: #164436 !important;
+  --color-accent: #164436 !important;
+  --color-accent-soft: #eaf3ef !important;
+  --code-background-fill: #1a1917 !important;
+  --prose-text-color: #111110 !important;
+  --prose-header-text-color: #111110 !important;
+  --link-text-color: #164436 !important;
 }
 body, .gradio-container {
   background: var(--paper) !important;
-  color: var(--ink) !important;
+  color: #111110 !important;
   font-family: var(--sans) !important;
   max-width: 1340px !important;
   margin: 0 auto !important;
   padding-top: 12px !important;
 }
+/* Explicit high-contrast text on all Gradio controls, dropdowns, tables & markdown */
+.gradio-container input,
+.gradio-container textarea,
+.gradio-container select,
+.gradio-container option,
+.gradio-container label,
+.gradio-container .label,
+.gradio-container .wrap-inner,
+.gradio-container .secondary-wrap,
+.gradio-container ul.options,
+.gradio-container ul.options li,
+.gradio-container table,
+.gradio-container th,
+.gradio-container td,
+.gradio-container .prose,
+.gradio-container .prose p,
+.gradio-container .prose li,
+.gradio-container .prose h1,
+.gradio-container .prose h2,
+.gradio-container .prose h3,
+.gradio-container .prose h4,
+.gradio-container .prose strong,
+.gradio-container .md,
+.gradio-container .md p,
+.gradio-container .md li,
+.gradio-container .md strong,
+.gradio-container .accordion button {
+  color: #111110 !important;
+}
+.gradio-container ul.options,
+.gradio-container ul.options li,
+.gradio-container input,
+.gradio-container textarea,
+.gradio-container select {
+  background-color: #ffffff !important;
+}
+.gradio-container ul.options li:hover,
+.gradio-container ul.options li.selected {
+  background-color: #eaf3ef !important;
+  color: #111110 !important;
+}
+.gradio-container pre,
+.gradio-container pre code,
+.gradio-container .cm-editor,
+.gradio-container .cm-content {
+  background-color: #1a1917 !important;
+  color: #f3efe8 !important;
+}
+.gradio-container :not(pre) > code {
+  background-color: #ede8df !important;
+  color: #111110 !important;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.gradio-container input[type="radio"]:checked + span,
+.gradio-container label.selected,
+.gradio-container label.selected span {
+  color: #ffffff !important;
+}
 .ed-masthead {
   background: #ffffff;
-  border: 1px solid #cfc8bc;
+  border: 1px solid #c4bdb0;
   border-radius: 8px;
   padding: 18px 24px;
   display: flex;
@@ -72,7 +186,7 @@ body, .gradio-container {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #1b4d3e;
+  color: #164436 !important;
   font-weight: 600;
 }
 .ed-title {
@@ -80,46 +194,46 @@ body, .gradio-container {
   font-size: 27px;
   font-weight: 500;
   letter-spacing: -0.015em;
-  color: #161513;
+  color: #111110 !important;
   margin: 2px 0 0;
   line-height: 1.15;
 }
 .ed-meta {
   font-family: var(--mono);
   font-size: 11.5px;
-  color: #7d766c;
+  color: #433f3a !important;
 }
 .ed-ledger {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   background: #ffffff;
-  border: 1px solid #cfc8bc;
+  border: 1px solid #c4bdb0;
   border-radius: 8px;
   overflow: hidden;
   margin-bottom: 16px;
 }
 .ed-cell {
   padding: 14px 18px;
-  border-right: 1px solid #e4dfd5;
+  border-right: 1px solid #ddd7cc;
 }
 .ed-cell:last-child { border-right: none; }
 .ed-lbl {
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #7d766c;
+  color: #524d46 !important;
 }
 .ed-num {
   font-family: var(--serif);
   font-size: 28px;
   font-weight: 500;
-  color: #161513;
+  color: #111110 !important;
   line-height: 1.15;
   margin: 2px 0;
 }
-.ed-num.pine { color: #1b4d3e; }
-.ed-sub { font-family: var(--mono); font-size: 11px; color: #4a4640; }
+.ed-num.pine { color: #164436 !important; }
+.ed-sub { font-family: var(--mono); font-size: 11px; color: #2e2b27 !important; }
 .ed-verdict {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -127,34 +241,35 @@ body, .gradio-container {
   align-items: center;
   padding: 16px 20px;
   border-radius: 7px;
-  border: 1px solid #cfc8bc;
-  background: #eef5f2;
+  border: 1px solid #c4bdb0;
+  background: #eaf3ef;
+  color: #111110 !important;
 }
 .ed-verdict.fraud {
-  background: #fbf1f0;
-  border-color: #e6beb9;
+  background: #fbeeed;
+  border-color: #dfb4ae;
 }
 .ed-kicker {
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #1b4d3e;
+  color: #164436 !important;
 }
-.ed-verdict.fraud .ed-kicker { color: #9f2b23; }
+.ed-verdict.fraud .ed-kicker { color: #8e1f18 !important; }
 .ed-vhead {
   font-family: var(--serif);
   font-size: 24px;
   font-weight: 500;
-  color: #161513;
+  color: #111110 !important;
   margin: 2px 0 4px;
 }
 .ed-prob {
   font-family: var(--serif);
   font-size: 38px;
   font-weight: 500;
-  color: #161513;
+  color: #111110 !important;
   text-align: right;
   line-height: 1;
 }
@@ -163,24 +278,24 @@ body, .gradio-container {
   margin-top: 6px;
   font-family: var(--mono);
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 3px 8px;
   border-radius: 4px;
   background: #ffffff;
   border: 1px solid currentColor;
 }
-.tier-LOW { color: #1b4d3e; }
-.tier-MODERATE { color: #965a14; }
-.tier-HIGH, .tier-CRITICAL { color: #9f2b23; }
+.tier-LOW { color: #164436 !important; }
+.tier-MODERATE { color: #854d0e !important; }
+.tier-HIGH, .tier-CRITICAL { color: #8e1f18 !important; }
 .ed-meter {
   grid-column: 1 / -1;
   height: 7px;
-  background: rgba(22, 21, 19, 0.1);
+  background: rgba(17, 17, 16, 0.14);
   border-radius: 4px;
   position: relative;
 }
 .ed-meter-fill { height: 100%; border-radius: 4px; }
-.ed-meter-mark { position: absolute; top: -5px; width: 2px; height: 17px; background: #161513; }
+.ed-meter-mark { position: absolute; top: -5px; width: 2px; height: 17px; background: #111110; }
 .ed-vfoot {
   grid-column: 1 / -1;
   display: flex;
@@ -188,40 +303,43 @@ body, .gradio-container {
   flex-wrap: wrap;
   font-family: var(--mono);
   font-size: 11.5px;
-  color: #4a4640;
+  color: #2e2b27 !important;
   padding-top: 6px;
-  border-top: 1px solid rgba(22, 21, 19, 0.08);
+  border-top: 1px solid rgba(17, 17, 16, 0.10);
 }
-button.primary {
-  background: #161513 !important;
+button.primary,
+button.primary span {
+  background: #141413 !important;
   color: #ffffff !important;
-  border: 1px solid #161513 !important;
+  border: 1px solid #141413 !important;
   border-radius: 6px !important;
   font-weight: 600 !important;
 }
 button.primary:hover { background: #2c2a27 !important; }
-button.secondary {
+button.secondary,
+button.secondary span {
   background: #ffffff !important;
-  color: #161513 !important;
-  border: 1px solid #cfc8bc !important;
+  color: #111110 !important;
+  border: 1px solid #c4bdb0 !important;
   border-radius: 6px !important;
 }
-.tabs > .tab-nav { border-bottom: 1px solid #cfc8bc !important; gap: 4px !important; }
+.tabs > .tab-nav { border-bottom: 1px solid #c4bdb0 !important; gap: 4px !important; background: transparent !important; }
 .tabs > .tab-nav > button {
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   font-size: 13px !important;
-  color: #4a4640 !important;
+  color: #433f3a !important;
+  background: transparent !important;
   border-radius: 5px 5px 0 0 !important;
 }
 .tabs > .tab-nav > button.selected {
-  color: #161513 !important;
-  font-weight: 600 !important;
-  border-bottom: 2px solid #1b4d3e !important;
+  color: #111110 !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid #164436 !important;
   background: #ffffff !important;
 }
 .gr-panel, .gr-box, .block, .form {
   background: #ffffff !important;
-  border-color: #e4dfd5 !important;
+  border-color: #ddd7cc !important;
   border-radius: 7px !important;
   box-shadow: none !important;
 }
@@ -552,7 +670,7 @@ def build_app() -> gr.Blocks:
                 "Decision": "Fraud" if p >= opt_t else "Legit",
                 "Cutoff": round(opt_t, 4),
                 "Risk Tier": risk_tier(p),
-                "Holdout PR-AUC": round(bundle["metadata"][m_name]["pr_auc"], 4),
+                "PR-AUC": round(bundle["metadata"][m_name]["pr_auc"], 4),
             })
         cmp_df = pd.DataFrame(cmp_rows)
 
@@ -566,12 +684,20 @@ def build_app() -> gr.Blocks:
             text=[f"{p * 100:.1f}%" for p in cmp_df["Fraud Prob"][::-1]],
             textposition="outside",
         ))
-        fig_cons.add_vline(x=threshold, line_dash="dash", line_color="#161513", annotation_text=f"Cutoff {threshold:.2f}")
+        fig_cons.add_vline(
+            x=threshold,
+            line_dash="dash",
+            line_color="#161513",
+            annotation_text=f"Cutoff {threshold:.2f}",
+            annotation_position="top",
+            annotation_font=dict(size=11, color="#111110"),
+            annotation_bgcolor="rgba(255,255,255,0.92)",
+        )
         fig_cons.update_layout(**_base_layout(
             "Cross-Model Ensemble Consensus",
-            height=260,
-            margin=dict(t=36, r=44, b=36, l=185),
-            xaxis=dict(title="Fraud Probability", range=[0, 1.14], gridcolor="#efece4"),
+            height=275,
+            margin=dict(t=48, r=48, b=36, l=185),
+            xaxis=dict(title="Fraud Probability", range=[0, 1.15], gridcolor="#efece4"),
         ))
 
         v_keys = ["V17", "V14", "V12", "V10", "V11", "V4", "V16", "V7"]
@@ -772,4 +898,11 @@ def build_app() -> gr.Blocks:
 
 if __name__ == "__main__":
     app = build_app()
-    app.launch(server_name="127.0.0.1", server_port=7860, share=False, css=EDITORIAL_CSS, head=EDITORIAL_HEAD)
+    app.launch(
+        server_name="127.0.0.1",
+        server_port=7860,
+        share=False,
+        css=EDITORIAL_CSS,
+        head=EDITORIAL_HEAD,
+        js="() => { document.body.classList.remove('dark'); document.documentElement.classList.remove('dark'); }",
+    )
