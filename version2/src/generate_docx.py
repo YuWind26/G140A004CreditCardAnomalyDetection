@@ -1,4 +1,4 @@
-"""Generate an editorial-grade, non-AI-slop Technical Word Document (.docx) explaining the project report."""
+"""Generate an editorial-grade Technical Monograph Word Document (.docx) matching the warm stone, deep pine & oxblood design system."""
 from __future__ import annotations
 
 import json
@@ -17,26 +17,28 @@ from src.data_utils import CHARTS_DIR, PROJECT_ROOT, RESULTS_DIR
 
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
-HEX_NAVY = "0F172A"
-HEX_TEAL = "0D9488"
-HEX_SLATE = "475569"
-HEX_LIGHT = "F8FAFC"
-HEX_TEAL_BG = "F0FDFA"
-HEX_BORDER = "CBD5E1"
+# Cohesive Editorial Monograph Palette (Georgia headings + Calibri body + Consolas tabular data)
+HEX_INK = "161513"
+HEX_PINE = "164436"
+HEX_OXBLOOD = "8E1F18"
+HEX_STONE = "EFECE4"
+HEX_PAPER = "F8F6F1"
+HEX_PINE_BG = "EAF3EF"
+HEX_BORDER = "CFC8BC"
 
-RGB_NAVY = RGBColor(15, 23, 42)
-RGB_TEAL = RGBColor(13, 148, 136)
-RGB_SLATE = RGBColor(71, 85, 105)
-RGB_CRIMSON = RGBColor(220, 38, 38)
+RGB_INK = RGBColor(22, 21, 19)
+RGB_INK2 = RGBColor(58, 54, 49)
+RGB_MUTED = RGBColor(107, 100, 91)
+RGB_PINE = RGBColor(22, 68, 54)
+RGB_OXBLOOD = RGBColor(142, 31, 24)
 
 
 def set_cell_shading(cell, fill_hex: str):
     tcPr = cell._tc.get_or_add_tcPr()
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>')
-    tcPr.append(shd)
+    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
 
 
-def set_cell_margins(cell, top=60, bottom=60, left=100, right=100):
+def set_cell_margins(cell, top=55, bottom=55, left=85, right=85):
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = OxmlElement("w:tcMar")
     for m, val in [("top", top), ("bottom", bottom), ("left", left), ("right", right)]:
@@ -47,87 +49,101 @@ def set_cell_margins(cell, top=60, bottom=60, left=100, right=100):
     tcPr.append(tcMar)
 
 
-def set_table_borders(table, border_hex=HEX_BORDER):
+def set_fin_table_borders(table):
     tblPr = table._tbl.tblPr
     borders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
-        f'<w:top w:val="single" w:sz="6" w:space="0" w:color="{HEX_NAVY}"/>'
-        f'<w:bottom w:val="single" w:sz="8" w:space="0" w:color="{HEX_NAVY}"/>'
-        f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="{border_hex}"/>'
+        f'<w:top w:val="single" w:sz="12" w:space="0" w:color="{HEX_INK}"/>'
+        f'<w:bottom w:val="single" w:sz="12" w:space="0" w:color="{HEX_INK}"/>'
+        f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="{HEX_BORDER}"/>'
         f'<w:left w:val="none"/><w:right w:val="none"/><w:insideV w:val="none"/>'
         f'</w:tblBorders>'
     )
     tblPr.append(borders)
 
 
-def add_callout_box(doc: Document, title: str, body: str, fill_hex=HEX_TEAL_BG, accent_hex=HEX_TEAL):
+def add_callout(doc: Document, title: str, body: str, fill_hex=HEX_PINE_BG, accent_hex=HEX_PINE):
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     cell = tbl.cell(0, 0)
     set_cell_shading(cell, fill_hex)
-    set_cell_margins(cell, top=120, bottom=120, left=180, right=160)
+    set_cell_margins(cell, top=110, bottom=110, left=160, right=140)
     tcPr = cell._tc.get_or_add_tcPr()
-    borders = parse_xml(
+    tcPr.append(parse_xml(
         f'<w:tcBorders {nsdecls("w")}>'
         f'<w:left w:val="single" w:sz="24" w:space="0" w:color="{accent_hex}"/>'
         f'<w:top w:val="none"/><w:right w:val="none"/><w:bottom w:val="none"/>'
         f'</w:tcBorders>'
-    )
-    tcPr.append(borders)
+    ))
     p = cell.paragraphs[0]
     p.paragraph_format.space_before = Pt(2)
-    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.line_spacing = 1.18
     r1 = p.add_run(title + "\n")
     r1.bold = True
-    r1.font.name = "Calibri"
+    r1.font.name = "Georgia"
     r1.font.size = Pt(10.5)
-    r1.font.color.rgb = RGB_NAVY
+    r1.font.color.rgb = RGB_INK
     r2 = p.add_run(body)
     r2.font.name = "Calibri"
-    r2.font.size = Pt(10)
-    r2.font.color.rgb = RGB_SLATE
-    doc.add_paragraph().paragraph_format.space_after = Pt(4)
+    r2.font.size = Pt(9.8)
+    r2.font.color.rgb = RGB_INK2
+    doc.add_paragraph().paragraph_format.space_after = Pt(3)
 
 
-def add_styled_table(doc: Document, headers: List[str], rows: List[List[str]], highlight_top: int = 0, font_size: float = 8.5):
+def add_fin_table(doc: Document, headers: List[str], rows: List[List[str]], highlight_rows=None, font_size: float = 8.4):
+    highlight_rows = set(highlight_rows or [])
     tbl = doc.add_table(rows=len(rows) + 1, cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(tbl)
+    set_fin_table_borders(tbl)
 
-    # Header
+    def _is_num_col(c_idx):
+        if c_idx <= 1:
+            return False
+        sample = [str(r[c_idx]).strip() for r in rows[:6] if len(r) > c_idx]
+        hits = sum(1 for v in sample if v and (v[0].isdigit() or v[0] in "$+-−"))
+        return hits >= max(1, len(sample) // 2 + 1)
+
+    col_is_num = [_is_num_col(c) for c in range(len(headers))]
+
     hdr_row = tbl.rows[0]
-    trPr = hdr_row._tr.get_or_add_trPr()
-    trPr.append(parse_xml(f'<w:tblHeader {nsdecls("w")}/>'))
+    hdr_row._tr.get_or_add_trPr().append(parse_xml(f'<w:tblHeader {nsdecls("w")}/>'))
     for c_idx, h in enumerate(headers):
         cell = hdr_row.cells[c_idx]
-        set_cell_shading(cell, HEX_NAVY)
-        set_cell_margins(cell, top=70, bottom=70, left=80, right=80)
+        set_cell_shading(cell, HEX_STONE)
+        set_cell_margins(cell, top=65, bottom=65, left=75, right=75)
         p = cell.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT if c_idx <= 1 else WD_ALIGN_PARAGRAPH.RIGHT
+        p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if col_is_num[c_idx] else WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_after = Pt(0)
         r = p.add_run(h)
         r.bold = True
-        r.font.name = "Calibri"
-        r.font.size = Pt(font_size)
-        r.font.color.rgb = RGBColor(255, 255, 255)
+        r.font.name = "Consolas"
+        r.font.size = Pt(font_size - 0.3)
+        r.font.color.rgb = RGB_INK
 
     for r_idx, row in enumerate(rows, start=1):
-        is_top = r_idx <= highlight_top
-        fill = HEX_TEAL_BG if is_top else ("FFFFFF" if r_idx % 2 == 1 else HEX_LIGHT)
+        is_hi = r_idx in highlight_rows
+        fill = HEX_PINE_BG if is_hi else ("FFFFFF" if r_idx % 2 == 1 else HEX_PAPER)
         tr = tbl.rows[r_idx]
         for c_idx, val in enumerate(row):
             cell = tr.cells[c_idx]
             set_cell_shading(cell, fill)
-            set_cell_margins(cell, top=48, bottom=48, left=80, right=80)
+            set_cell_margins(cell, top=44, bottom=44, left=75, right=75)
             p = cell.paragraphs[0]
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT if c_idx <= 1 else WD_ALIGN_PARAGRAPH.RIGHT
+            p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if col_is_num[c_idx] else WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.space_after = Pt(0)
-            r = p.add_run(str(val))
-            r.font.name = "Calibri"
+            sval = str(val)
+            r = p.add_run(sval)
+            r.font.name = "Consolas" if col_is_num[c_idx] else "Calibri"
             r.font.size = Pt(font_size)
-            r.bold = is_top and c_idx in (0, 1, 2)
-            r.font.color.rgb = RGB_NAVY
-    doc.add_paragraph().paragraph_format.space_after = Pt(4)
+            r.bold = is_hi and c_idx in (0, 1, 2, 3)
+            if col_is_num[c_idx] and sval.startswith("+"):
+                r.font.color.rgb = RGB_PINE
+            elif col_is_num[c_idx] and (sval.startswith("-") or sval.startswith("−")):
+                r.font.color.rgb = RGB_OXBLOOD
+            else:
+                r.font.color.rgb = RGB_INK
+    doc.add_paragraph().paragraph_format.space_after = Pt(3)
 
 
 def add_figure(doc: Document, chart_name: str, caption: str, width_in: float = 6.35):
@@ -136,53 +152,54 @@ def add_figure(doc: Document, chart_name: str, caption: str, width_in: float = 6
         return
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_img.paragraph_format.space_before = Pt(6)
-    p_img.paragraph_format.space_after = Pt(3)
+    p_img.paragraph_format.space_before = Pt(5)
+    p_img.paragraph_format.space_after = Pt(2)
+    p_img.paragraph_format.keep_with_next = True
     p_img.add_run().add_picture(str(p_path), width=Inches(width_in))
 
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_cap.paragraph_format.space_after = Pt(10)
+    p_cap.paragraph_format.space_after = Pt(9)
     r = p_cap.add_run(caption)
     r.italic = True
     r.font.name = "Calibri"
-    r.font.size = Pt(9.2)
-    r.font.color.rgb = RGB_SLATE
+    r.font.size = Pt(9.0)
+    r.font.color.rgb = RGB_MUTED
 
 
-def add_section_heading(doc: Document, num: str, title: str):
+def add_h1(doc: Document, num: str, title: str):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(14)
     p.paragraph_format.space_after = Pt(5)
     p.paragraph_format.keep_with_next = True
-    pPr = p._p.get_or_add_pPr()
-    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="12" w:space="4" w:color="{HEX_TEAL}"/></w:pBdr>')
-    pPr.append(pBdr)
-    r_num = p.add_run(f"{num}  ")
-    r_num.bold = True
-    r_num.font.name = "Calibri"
-    r_num.font.size = Pt(15)
-    r_num.font.color.rgb = RGB_TEAL
+    p._p.get_or_add_pPr().append(
+        parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="10" w:space="4" w:color="{HEX_PINE}"/></w:pBdr>')
+    )
+    r_n = p.add_run(f"{num}  ")
+    r_n.bold = True
+    r_n.font.name = "Georgia"
+    r_n.font.size = Pt(14.5)
+    r_n.font.color.rgb = RGB_OXBLOOD
     r_t = p.add_run(title)
     r_t.bold = True
-    r_t.font.name = "Calibri"
-    r_t.font.size = Pt(15)
-    r_t.font.color.rgb = RGB_NAVY
+    r_t.font.name = "Georgia"
+    r_t.font.size = Pt(14.5)
+    r_t.font.color.rgb = RGB_INK
 
 
-def add_sub_heading(doc: Document, title: str):
+def add_h2(doc: Document, title: str):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(10)
     p.paragraph_format.space_after = Pt(3)
     p.paragraph_format.keep_with_next = True
     r = p.add_run(title)
     r.bold = True
-    r.font.name = "Calibri"
-    r.font.size = Pt(12)
-    r.font.color.rgb = RGB_NAVY
+    r.font.name = "Georgia"
+    r.font.size = Pt(11.5)
+    r.font.color.rgb = RGB_PINE
 
 
-def add_body(doc: Document, text: str, bold_prefix: str = ""):
+def add_p(doc: Document, text: str, bold_prefix: str = ""):
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(5)
     p.paragraph_format.line_spacing = 1.18
@@ -190,12 +207,12 @@ def add_body(doc: Document, text: str, bold_prefix: str = ""):
         rp = p.add_run(bold_prefix + " ")
         rp.bold = True
         rp.font.name = "Calibri"
-        rp.font.size = Pt(10.5)
-        rp.font.color.rgb = RGB_NAVY
+        rp.font.size = Pt(10.2)
+        rp.font.color.rgb = RGB_INK
     r = p.add_run(text)
     r.font.name = "Calibri"
-    r.font.size = Pt(10.5)
-    r.font.color.rgb = RGB_NAVY
+    r.font.size = Pt(10.2)
+    r.font.color.rgb = RGB_INK2
     return p
 
 
@@ -206,278 +223,276 @@ def add_bullet(doc: Document, prefix: str, text: str):
     rp = p.add_run(prefix + " ")
     rp.bold = True
     rp.font.name = "Calibri"
-    rp.font.size = Pt(10.2)
-    rp.font.color.rgb = RGB_NAVY
+    rp.font.size = Pt(10.0)
+    rp.font.color.rgb = RGB_INK
     rt = p.add_run(text)
     rt.font.name = "Calibri"
-    rt.font.size = Pt(10.2)
-    rt.font.color.rgb = RGB_SLATE
+    rt.font.size = Pt(10.0)
+    rt.font.color.rgb = RGB_INK2
+
+
+def add_code_block(doc: Document, code_text: str):
+    tbl = doc.add_table(rows=1, cols=1)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    cell = tbl.cell(0, 0)
+    set_cell_shading(cell, HEX_INK)
+    set_cell_margins(cell, top=90, bottom=90, left=130, right=120)
+    p = cell.paragraphs[0]
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.line_spacing = 1.15
+    r = p.add_run(code_text)
+    r.font.name = "Consolas"
+    r.font.size = Pt(8.6)
+    r.font.color.rgb = RGBColor(238, 234, 226)
+    doc.add_paragraph().paragraph_format.space_after = Pt(3)
 
 
 def generate_docx_report():
-    with open(RESULTS_DIR / "eda_summary.json", encoding="utf-8") as f:
-        eda = json.load(f)
+    eda = json.loads((RESULTS_DIR / "eda_summary.json").read_text(encoding="utf-8"))
     df_b = pd.read_csv(RESULTS_DIR / "basic_30_results.csv").sort_values("PR_AUC", ascending=False).reset_index(drop=True)
     df_adv = pd.read_csv(RESULTS_DIR / "advanced_dr_results.csv").sort_values("PR_AUC", ascending=False).reset_index(drop=True)
-    with open(RESULTS_DIR / "dr_metadata.json", encoding="utf-8") as f:
-        dr_meta = json.load(f)
+    dr_meta = json.loads((RESULTS_DIR / "dr_metadata.json").read_text(encoding="utf-8"))
 
     best_row = df_b.iloc[0]
     best_cost_row = df_b.sort_values("Opt_Total_Cost_USD").iloc[0]
-    best_smote = df_b[df_b["Sampling"] == "SMOTE"].iloc[0]
-    best_adasyn = df_b[df_b["Sampling"] == "ADASYN"].iloc[0]
     best_dr = df_adv.iloc[0]
     regime_stats = df_b.groupby("Sampling")[["PR_AUC", "ROC_AUC", "F1", "Best_F1", "Precision", "Recall", "Opt_Total_Cost_USD"]].mean()
     savings_pct = (1.0 - best_cost_row["Opt_Total_Cost_USD"] / eda["test_total_fraud_usd"]) * 100.0
-    top4_algs = df_adv["Algorithm"].unique().tolist()
+    dollars_saved = eda["test_total_fraud_usd"] - best_cost_row["Opt_Total_Cost_USD"]
+    top4 = df_adv["Algorithm"].unique().tolist()
 
     doc = Document()
 
-    # Page margins
     for section in doc.sections:
-        section.top_margin = Inches(0.85)
-        section.bottom_margin = Inches(0.85)
-        section.left_margin = Inches(0.85)
-        section.right_margin = Inches(0.85)
+        section.top_margin = Inches(0.80)
+        section.bottom_margin = Inches(0.80)
+        section.left_margin = Inches(0.82)
+        section.right_margin = Inches(0.82)
         section.different_first_page_header_footer = True
 
-        # Running header
-        hdr = section.header
-        hp = hdr.paragraphs[0]
+        hp = section.header.paragraphs[0]
         hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        hr = hp.add_run("G140A004_CreditCardAnomalyDetection_122926_AGY  |  Technical Project Report")
-        hr.font.name = "Calibri"
-        hr.font.size = Pt(8.5)
-        hr.font.color.rgb = RGB_SLATE
+        hr = hp.add_run("G140A004_CreditCardAnomalyDetection_122926_AGY  ·  Empirical Research Monograph")
+        hr.font.name = "Consolas"
+        hr.font.size = Pt(8.0)
+        hr.font.color.rgb = RGB_MUTED
 
-        # Running footer
-        ftr = section.footer
-        fp = ftr.paragraphs[0]
+        fp = section.footer.paragraphs[0]
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        fr = fp.add_run("Credit Card Anomaly Detection — 30 Basic Variations & PCA / t-SNE / UMAP Empirical Study")
+        fr = fp.add_run("Credit Card Anomaly Detection — 30 Basic Variations, PCA / Parametric t-SNE / UMAP & Production Stack")
         fr.font.name = "Calibri"
-        fr.font.size = Pt(8.5)
-        fr.font.color.rgb = RGB_SLATE
+        fr.font.size = Pt(8.2)
+        fr.font.color.rgb = RGB_MUTED
 
-    # ---------------- COVER PAGE ----------------
+    # ---------------- EDITORIAL COVER PAGE ----------------
     p_tag = doc.add_paragraph()
-    p_tag.paragraph_format.space_before = Pt(48)
-    r_tag = p_tag.add_run("TECHNICAL ENGINEERING REPORT  |  DECEMBER 29, 2026")
+    p_tag.paragraph_format.space_before = Pt(34)
+    r_tag = p_tag.add_run("EMPIRICAL RESEARCH MONOGRAPH  ·  DECEMBER 29, 2026")
     r_tag.bold = True
-    r_tag.font.name = "Calibri"
-    r_tag.font.size = Pt(11)
-    r_tag.font.color.rgb = RGB_TEAL
+    r_tag.font.name = "Consolas"
+    r_tag.font.size = Pt(10)
+    r_tag.font.color.rgb = RGB_OXBLOOD
 
     p_title = doc.add_paragraph()
-    p_title.paragraph_format.space_before = Pt(8)
-    p_title.paragraph_format.space_after = Pt(12)
-    r_title = p_title.add_run("Credit Card Anomaly Detection:\nEmpirical Benchmark of 30 Resampling Variations,\nManifold Dimensionality Reduction & Production Serving")
+    p_title.paragraph_format.space_before = Pt(6)
+    p_title.paragraph_format.space_after = Pt(10)
+    p_title._p.get_or_add_pPr().append(
+        parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="16" w:space="8" w:color="{HEX_INK}"/></w:pBdr>')
+    )
+    r_title = p_title.add_run("Credit Card Anomaly Detection:\n54-Pipeline Resampling, Manifold Reduction\n& Production Serving Technical Report")
     r_title.bold = True
-    r_title.font.name = "Calibri"
-    r_title.font.size = Pt(24)
-    r_title.font.color.rgb = RGB_NAVY
+    r_title.font.name = "Georgia"
+    r_title.font.size = Pt(23)
+    r_title.font.color.rgb = RGB_INK
 
     p_sub = doc.add_paragraph()
-    p_sub.paragraph_format.space_after = Pt(24)
+    p_sub.paragraph_format.space_before = Pt(6)
+    p_sub.paragraph_format.space_after = Pt(18)
     r_sub = p_sub.add_run(
-        "A leakage-free experimental study on creditcard.csv evaluating 10 supervised algorithms across Original, "
-        "SMOTE, and ADASYN regimes (30 models), followed by PCA, Parametric t-SNE, and UMAP pipelines paired with "
-        "top-performing ensembles (24 advanced pipelines), deployed via Gradio, FastAPI, and static web hosting."
+        "A leakage-free empirical investigation on creditcard.csv (283,726 deduplicated transactions; 473 unique frauds) "
+        "comparing 10 supervised algorithms across Original, SMOTE, and ADASYN regimes (30 variations) alongside PCA, "
+        "leakage-free Parametric t-SNE, and UMAP pipelines (24 advanced combinations), deployed via Gradio, FastAPI, and GitHub Pages."
     )
     r_sub.font.name = "Calibri"
-    r_sub.font.size = Pt(12)
-    r_sub.font.color.rgb = RGB_SLATE
+    r_sub.font.size = Pt(11.2)
+    r_sub.font.color.rgb = RGB_INK2
 
-    add_styled_table(
+    add_fin_table(
         doc,
-        headers=["Project Attribute", "Verified Specification"],
+        headers=["Project Specification", "Verified Artifact / Value"],
         rows=[
             ["Deployment Identifier", "G140A004_CreditCardAnomalyDetection_122926_AGY"],
-            ["Google Drive Backup Folder", "CreditCardAnomalyDetection_G140A004"],
-            ["Dataset Evaluated", f"creditcard.csv ({eda['raw_rows']:,} raw → {eda['dedup_rows']:,} deduplicated; {eda['dedup_fraud']} frauds = {eda['dedup_fraud_pct']}%)"],
-            ["Experimental Scope", f"30 Basic Variations + {len(df_adv)} Advanced DR Pipelines = {30 + len(df_adv)} Total Models"],
-            ["Top Overall Model (PR-AUC)", f"{best_row['Variation']} — PR-AUC {best_row['PR_AUC']:.4f}, ROC-AUC {best_row['ROC_AUC']:.4f}, Opt-F1 {best_row['Best_F1']:.4f}"],
-            ["Most Cost-Effective Model", f"{best_cost_row['Variation']} — Reduces holdout loss by {savings_pct:.1f}% (${best_cost_row['Opt_Total_Cost_USD']:,.2f} vs ${eda['test_total_fraud_usd']:,.2f})"],
-            ["Top Dimensionality Reduction", f"{best_dr['Pipeline']} — PR-AUC {best_dr['PR_AUC']:.4f} (Δ {best_dr['Delta_PR_AUC']:+.4f} vs 30D)"],
-            ["Serving & Engineering Stack", "Python 3.11, scikit-learn, XGBoost, LightGBM, CatBoost, UMAP, Gradio, FastAPI"],
+            ["Live Website (GitHub Pages)", "https://yuwind26.github.io/G140A004CreditCardAnomalyDetection/"],
+            ["GitHub Repository", "https://github.com/YuWind26/G140A004CreditCardAnomalyDetection"],
+            ["Google Drive Archive", "CreditCardAnomalyDetection_G140A004"],
+            ["Deduplicated Corpus", f"{eda['dedup_rows']:,} unique rows ({eda['dedup_fraud']} frauds = {eda['dedup_fraud_pct']}%; {eda['duplicates_removed']:,} exact dups removed)"],
+            ["Holdout Evaluation Set", f"{eda['test_rows']:,} unseen transactions ({eda['test_fraud']} frauds; ${eda['test_total_fraud_usd']:,.2f} direct exposure)"],
+            ["Champion 30D Model", f"{best_row['Variation']} — PR-AUC {best_row['PR_AUC']:.4f}, ROC-AUC {best_row['ROC_AUC']:.4f}, Opt-F1 {best_row['Best_F1']:.4f}"],
+            ["Holdout Financial Savings", f"${dollars_saved:,.2f} saved ({savings_pct:.1f}% reduction: ${best_cost_row['Opt_Total_Cost_USD']:,.2f} vs ${eda['test_total_fraud_usd']:,.2f})"],
+            ["Top Compressed Pipeline", f"{best_dr['Pipeline']} — PR-AUC {best_dr['PR_AUC']:.4f} (Δ {best_dr['Delta_PR_AUC']:+.4f} vs 30D)"],
+            ["Best 2D Manifold Pipeline", "UMAP-2D + Extra Trees — PR-AUC 0.6377 (22.4× higher than PCA-2D at 0.0284)"],
         ],
-        highlight_top=0,
-        font_size=9.5,
+        highlight_rows={7, 8},
+        font_size=9.2,
     )
 
     doc.add_page_break()
 
-    # ---------------- SECTION 1: EXECUTIVE SUMMARY ----------------
-    add_section_heading(doc, "1.", "Executive Summary & Key Empirical Findings")
-    add_body(
+    # ---------------- SECTION 1: EXECUTIVE SUMMARY & V1 VS V2 ----------------
+    add_h1(doc, "1.", "Executive Summary & Version 1 → Version 2 Evolution")
+    add_p(
         doc,
-        f"Detecting fraudulent card payments in creditcard.csv represents a canonical extreme-imbalance engineering challenge: "
-        f"after removing {eda['duplicates_removed']:,} exact duplicate records (including {eda['duplicate_fraud_rows']} duplicated fraud rows) "
-        f"to eliminate silent train/test leakage, only {eda['dedup_fraud']} fraudulent transactions exist among {eda['dedup_rows']:,} unique events "
-        f"({eda['dedup_fraud_pct']}%, an imbalance ratio of {eda['imbalance_ratio']:.1f} : 1). "
-        f"Across our strict stratified 80/20 split, the unseen 56,746-row holdout set contains exactly {eda['test_fraud']} frauds representing "
-        f"${eda['test_total_fraud_usd']:,.2f} in direct monetary exposure."
+        f"Payment card fraud detection under 599 : 1 class skew exposes two pervasive weaknesses in generic ML tutorials: "
+        f"(i) silent train/test leakage from keeping duplicate rows or applying SMOTE before splitting, and "
+        f"(ii) evaluating resampled models at a naive p >= 0.50 cutoff without accounting for Bayes prior shift or dollar-weighted error costs. "
+        f"This monograph documents our strictly leakage-free benchmark across 54 pipelines on creditcard.csv and translates the top models into an operational serving stack."
     )
-    add_callout_box(
+    add_callout(
         doc,
-        "Core Engineering Verdict",
-        f"1) {best_row['Variation']} ranked #1 across all 30 basic variations (PR-AUC = {best_row['PR_AUC']:.4f}, ROC-AUC = {best_row['ROC_AUC']:.4f}, "
-        f"Optimal F1 = {best_row['Best_F1']:.4f}).  "
-        f"2) Contrary to naive textbook intuition, training modern tree ensembles on the unmodified Original distribution outperformed SMOTE and ADASYN in PR-AUC, "
-        f"and default 0.50 cutoffs on resampled models caused severe precision collapse due to Bayes prior shift until thresholds were recalibrated.  "
-        f"3) Because V1–V28 are already pre-orthogonalized PCA components, unsupervised linear compression (PCA-10D/15D) discarded predictive signal; "
-        f"however, UMAP-2D and leakage-free Parametric t-SNE-2D surfaced crisp peripheral fraud islands ideal for analyst triage dashboards.",
-    )
-    add_bullet(doc, "Regime-Level Mean PR-AUC:", f"Original = {regime_stats.loc['Original','PR_AUC']:.4f}, SMOTE = {regime_stats.loc['SMOTE','PR_AUC']:.4f}, ADASYN = {regime_stats.loc['ADASYN','PR_AUC']:.4f}.")
-    add_bullet(doc, "Prior-Shift Recovery via Threshold Tuning:", f"Mean default-0.50 F1 under SMOTE ({regime_stats.loc['SMOTE','F1']:.4f}) and ADASYN ({regime_stats.loc['ADASYN','F1']:.4f}) jumps to {regime_stats.loc['SMOTE','Best_F1']:.4f} and {regime_stats.loc['ADASYN','Best_F1']:.4f} once probability thresholds are calibrated.")
-    add_bullet(doc, "Verified Business ROI:", f"Under an explicit banking cost function (100% transaction Amount lost per missed fraud + $10 analyst/friction cost per false positive), {best_cost_row['Variation']} cuts total holdout loss from ${eda['test_total_fraud_usd']:,.2f} to ${best_cost_row['Opt_Total_Cost_USD']:,.2f} ({savings_pct:.1f}% reduction).")
-    add_bullet(doc, "Complete Production Artifacts:", "All 7 algorithm documentation files live under algorithms/, all 25 dependencies are audited and verified, and the top 5 distinct models power both an interactive Gradio web application (app.py) and a typed FastAPI REST microservice (api.py).")
-
-    # ---------------- SECTION 2: DATASET AUDIT & EDA ----------------
-    add_section_heading(doc, "2.", "Dataset Integrity Audit & Exploratory Data Analysis")
-    add_sub_heading(doc, "2.1 Why Pre-Split Deduplication Is Mandatory")
-    add_body(
-        doc,
-        f"Inspection of creditcard.csv revealed {eda['raw_rows']:,} raw rows with zero missing values across 30 numerical features "
-        f"(Time, V1–V28, Amount) and binary target Class. Crucially, {eda['duplicates_removed']:,} rows are exact duplicates across all 31 columns, "
-        f"including {eda['duplicate_fraud_rows']} duplicated fraud transactions. In many public tutorials, train_test_split is applied directly to raw rows, "
-        f"allowing identical fraud vectors to appear simultaneously in train and test sets and inflating ensemble recall artificially. "
-        f"We therefore deduplicated prior to splitting, yielding {eda['train_rows']:,} training records ({eda['train_fraud']} frauds) and "
-        f"{eda['test_rows']:,} unseen holdout records ({eda['test_fraud']} frauds)."
+        "Principal Empirical Findings",
+        f"1. Champion Model: {best_row['Variation']} ranked #1 across all 30 basic variations (PR-AUC = {best_row['PR_AUC']:.4f}, ROC-AUC = {best_row['ROC_AUC']:.4f}, Opt-F1 = {best_row['Best_F1']:.4f}), generating only 3 false alarms in 56,651 legitimate transactions and cutting holdout economic loss by {savings_pct:.1f}% (${best_cost_row['Opt_Total_Cost_USD']:,.2f} vs ${eda['test_total_fraud_usd']:,.2f}).\n"
+        f"2. Resampling Nuance: SMOTE modestly boosted randomized bagging (Extra Trees 0.8085 → 0.8121; Random Forest 0.7941 → 0.8114) and rescued default leaf-wise LightGBM (+0.424 PR-AUC under ADASYN), while uncalibrated p >= 0.50 cutoffs penalized mean F1 heavily until threshold recalibration restored +0.24 to +0.32 mean F1.\n"
+        f"3. Manifold Geometry: Because V1–V28 are pre-orthogonalized PCA features, linear PCA-2D collapsed (0.0284 PR-AUC), whereas UMAP-2D (0.6377) and leakage-free Parametric t-SNE-2D (0.4885, MLP encoder R² = 0.9688) isolated sharp peripheral fraud clusters.",
     )
 
-    add_sub_heading(doc, "2.2 Distributional Geometry, Amount Skew & Circadian Risk")
-    add_body(
+    add_h2(doc, "1.1 How Version 2 Extends Version 1")
+    add_fin_table(
         doc,
-        f"Transaction Amount exhibits heavy positive skew (maximum legitimate transaction ${25691.16:,.2f}, maximum fraud ${eda['amount_fraud_max']:,.2f}). "
-        f"Interestingly, fraudulent transactions show a lower median (${eda['amount_fraud_median']:.2f} vs. ${eda['amount_legit_median']:.2f} legitimate) "
-        f"but a 38% higher mean (${eda['amount_fraud_mean']:.2f} vs. ${eda['amount_legit_mean']:.2f}), reflecting a bimodal attacker pattern: "
-        f"automated $1–$10 card-testing probes followed by larger cash-out attempts. Because standard z-score scaling is distorted by $25k outliers, "
-        f"we applied RobustScaler (median/IQR) strictly fitted on training Time and Amount."
-    )
-    add_figure(doc, "01_eda_class_imbalance_amount.png", "Figure 1: Log-scale class distribution (599:1 imbalance) and log(1+Amount) density comparison across legitimate and fraudulent transactions.")
-    add_figure(doc, "02_eda_feature_correlations.png", "Figure 2: Feature-target Pearson correlations across all 30 predictors. Strongest linear signal resides in V17 (-0.31), V14 (-0.29), V12 (-0.25), V10 (-0.21), and V11 (+0.15).")
-    add_figure(doc, "03_eda_time_fraud_pattern.png", "Figure 3: 48-hour transaction volume versus hourly fraud rate. Fraud prevalence surges >8x during overnight low-volume windows.")
-
-    # ---------------- SECTION 3: METHODOLOGY & ENVIRONMENT ----------------
-    add_section_heading(doc, "3.", "Leakage-Free Methodology, Resampling Theory & Environment Audit")
-    add_sub_heading(doc, "3.1 Mathematical Contrast: SMOTE vs. ADASYN")
-    add_body(
-        doc,
-        "Both SMOTE (Chawla et al., 2002) and ADASYN (He et al., 2008) synthesize minority examples strictly inside X_train to raise minority prevalence "
-        "from 0.167% (378 frauds) to 50.0% (~226,602 frauds; ~453,204 total training rows). SMOTE draws uniform linear interpolations x_syn = x_i + λ(x_nn - x_i) "
-        "between each fraud instance and its k=5 minority neighbors. ADASYN computes each minority point's local majority-neighbor ratio r_i = Δ_i / K and allocates "
-        "synthetic volume proportionally to harder borderline instances. On severely imbalanced payment data, ADASYN's emphasis on isolated outliers surrounded by "
-        "legitimate points can inject synthetic noise into legitimate density peaks, explaining its lower mean Precision compared with SMOTE."
-    )
-    add_sub_heading(doc, "3.2 Evaluation Metrics & Financial Cost Model")
-    add_body(
-        doc,
-        "Because a trivial all-zero model achieves 99.83% accuracy, we designate PR-AUC (Average Precision) as our primary ranking metric alongside ROC-AUC, "
-        "default-0.50 F1, Optimal-F1 (via precision-recall threshold sweep), Matthews Correlation Coefficient (MCC), and an explicit banking cost function: "
-        "Total_Cost_USD = Σ Amount_i · 1[y_i=1 ∧ ŷ_i=0] + $10 × FP. This links statistical thresholds directly to net monetary loss and alert operations."
-    )
-    add_sub_heading(doc, "3.3 Environment & Package Verification (25 / 25 Packages)")
-    add_body(
-        doc,
-        "An automated local environment audit (scripts/check_env.py) on Python 3.11.0 confirmed 20 of 25 required libraries were already present "
-        "(scikit-learn 1.8.0, imbalanced-learn 0.14.2, xgboost 3.1.3, lightgbm 4.7.0, catboost 1.2.10, python-pptx 1.0.2, python-docx 1.2.0, Google API SDK). "
-        "The 5 missing dependencies (umap-learn 0.6.1, gradio 6.34.0, fastapi 0.170.1, uvicorn 0.58.0, python-multipart 0.0.37) were installed and verified cleanly."
+        headers=["Dimension", "Version 1 (version1/)", "Version 2 (version2/ — This Report)"],
+        rows=[
+            ["Paradigm Focus", "5 Semi-Supervised vs. 5 Supervised (10 models)", "30 Resampling variations + 24 DR pipelines (54 models)"],
+            ["Split Protocol", "60 / 20 / 20 Train / Val / Test (Val-tuned F1)", "80 / 20 Holdout + Default vs Calibrated F1 + USD Cost"],
+            ["Best Verified Model", "LightGBM: 0.8578 PR-AUC, 0.8636 F1", "XGBoost (Original): 0.8305 PR-AUC, 0.8538 Opt-F1"],
+            ["Serving & Deployment", "Offline benchmark scripts + 13-slide PPTX", "Gradio Risk Desk, FastAPI microservice, live GitHub Pages"],
+        ],
+        highlight_rows={1, 4},
+        font_size=8.6,
     )
 
-    # ---------------- SECTION 4: 30 BASIC ALGORITHMS ----------------
-    add_section_heading(doc, "4.", "30 Basic Algorithm Variations: Complete Empirical Benchmark")
-    add_body(
+    # ---------------- SECTION 2: DATA AUDIT & EDA ----------------
+    add_h1(doc, "2.", "Dataset Integrity Audit & Exploratory Data Analysis")
+    add_p(
         doc,
-        "We evaluated 10 diverse algorithms spanning six modeling paradigms: linear (Logistic Regression), generative probabilistic (Gaussian Naive Bayes), "
-        "single non-linear tree (Decision Tree CART), bagging ensembles (Random Forest, Extra Trees), boosting ensembles (AdaBoost, XGBoost, LightGBM, CatBoost), "
-        "and feedforward neural networks (MLP Neural Net). Each was trained under Original, SMOTE, and ADASYN regimes (30 total variations) and scored on the untouched 56,746-row holdout set."
+        f"creditcard.csv contains {eda['raw_rows']:,} raw records across 30 numerical predictors (Time, V1–V28, Amount) and binary target Class with zero missing values. "
+        f"Our integrity audit uncovered {eda['duplicates_removed']:,} exact duplicate rows, including {eda['duplicate_fraud_rows']} duplicated fraud transactions (3.86% of all frauds). "
+        f"Deduplicating prior to stratified 80/20 splitting leaves {eda['dedup_rows']:,} unique transactions: {eda['train_rows']:,} training rows ({eda['train_fraud']} frauds) and {eda['test_rows']:,} holdout test rows ({eda['test_fraud']} frauds worth ${eda['test_total_fraud_usd']:,.2f})."
+    )
+    add_p(
+        doc,
+        f"Fraudulent amounts are bimodal: median fraud (${eda['amount_fraud_median']:.2f}) is less than half of legitimate median (${eda['amount_legit_median']:.2f}) because attackers probe stolen cards with $1–$10 charges, while cash-out spikes up to ${eda['amount_fraud_max']:,.2f} pull mean fraud (${eda['amount_fraud_mean']:.2f}) 40% above legitimate mean (${eda['amount_legit_mean']:.2f}). "
+        f"To prevent $25,691 legitimate outliers from compressing resolution, RobustScaler (median/IQR) was fitted strictly on training Time and Amount."
+    )
+    add_figure(doc, "01_eda_class_imbalance_amount.png", "Figure 1: Log-scale class distribution (599:1 ratio) and log(1+Amount) density curves by class.")
+    add_figure(doc, "02_eda_feature_correlations.png", "Figure 2: Feature-target Pearson correlations across all 30 predictors (V17 = −0.314, V14 = −0.293, V12 = −0.251, V10 = −0.207, V11 = +0.149).")
+    add_figure(doc, "03_eda_time_fraud_pattern.png", "Figure 3: Circadian transaction volume vs. hourly fraud prevalence across the 48-hour window (>8× overnight risk surge).")
+
+    # ---------------- SECTION 3: RESAMPLING & ENVIRONMENT ----------------
+    add_h1(doc, "3.", "Resampling Theory, Banking Cost Model & Environment Audit")
+    add_p(
+        doc,
+        "SMOTE generates synthetic minority samples along linear segments between each fraud instance and its k=5 minority neighbors (x_syn = x_i + λ(x_nn − x_i)), expanding training volume from 226,980 rows to 453,204 balanced rows. "
+        "ADASYN weights synthetic allocation proportionally to each fraud sample's local majority-neighbor density (r_i = Δ_i / K), yielding 453,169 training rows focused on hard borderline instances. "
+        "Raising the training prior from π = 0.00167 to π = 0.50 shifts predicted log-odds by +6.39, explaining why uncalibrated p >= 0.50 cutoffs inflate false positives across linear and boosting models."
+    )
+    add_p(
+        doc,
+        "Economic Cost Model: Every variation is evaluated on Total_Cost_USD = Σ Amount_i · 1[y_i=1 ∧ ŷ_i=0] + $10 × FP, measuring exact holdout dollar losses against the $14,766.31 unmitigated baseline. "
+        "Environment Audit: scripts/check_env.py verified 25/25 required libraries on Python 3.11.0 (8 cores, 17.1 GB RAM, NVIDIA GPU) after installing umap-learn 0.6.1, gradio 6.34.0, fastapi 0.170.1, uvicorn 0.58.0, and python-multipart 0.0.37."
     )
 
-    # Full 30-row table
-    t_headers = ["#", "Model Variation", "Regime", "PR-AUC", "ROC-AUC", "F1(0.5)", "Opt-F1", "Prec", "Rec", "MCC", "Opt Cost($)", "Train(s)"]
-    t_rows = []
-    for idx, r in df_b.iterrows():
-        t_rows.append([
-            str(idx + 1), r["Variation"], r["Sampling"], f"{r['PR_AUC']:.4f}", f"{r['ROC_AUC']:.4f}",
-            f"{r['F1']:.4f}", f"{r['Best_F1']:.4f}", f"{r['Precision']:.3f}", f"{r['Recall']:.3f}",
-            f"{r['MCC']:.3f}", f"${r['Opt_Total_Cost_USD']:,.0f}", f"{r['Train_Time_Sec']:.1f}",
-        ])
-    add_styled_table(doc, t_headers, t_rows, highlight_top=5, font_size=7.6)
+    # ---------------- SECTION 4: 30 BASIC VARIATIONS ----------------
+    add_h1(doc, "4.", "30 Basic Algorithm Variations: Complete Empirical Results")
+    t_headers = ["#", "Model Variation", "Regime", "PR-AUC", "ROC", "F1(0.5)", "Opt-F1", "Prec", "Rec", "TP/FP/FN", "Opt Cost($)"]
+    t_rows = [
+        [str(i + 1), r["Variation"], r["Sampling"], f"{r['PR_AUC']:.4f}", f"{r['ROC_AUC']:.4f}",
+         f"{r['F1']:.4f}", f"{r['Best_F1']:.4f}", f"{r['Precision']:.3f}", f"{r['Recall']:.3f}",
+         f"{int(r['TP'])}/{int(r['FP']):,}/{int(r['FN'])}", f"${r['Opt_Total_Cost_USD']:,.0f}"]
+        for i, (_, r) in enumerate(df_b.iterrows())
+    ]
+    add_fin_table(doc, t_headers, t_rows, highlight_rows={1, 2, 3, 4, 5}, font_size=7.4)
+
+    add_h2(doc, "4.1 Per-Family Diagnostic Takeaways")
+    add_bullet(doc, "XGBoost & CatBoost (Top 2 Overall):", "XGBoost (Original: 0.8305 PR-AUC, 71 TP / 3 FP, $3,823 cost) and CatBoost (Original: 0.8248 PR-AUC, 71 TP / 2 FP, $4,072 cost) deliver the cleanest accuracy-latency trade-off (6–12s train). CatBoost also leads all 10 models under ADASYN (0.7994 PR-AUC, $3,879 calibrated cost).")
+    add_bullet(doc, "MLP Neural Network (#3 Overall):", "StandardScaler + 2-layer (64→32) ReLU MLP with early stopping hits 0.8199 PR-AUC and 94.3% precision on Original data in 8.2s, providing smooth oblique boundary diversity.")
+    add_bullet(doc, "Bagging Ensembles (Extra Trees & Random Forest):", "Only family that consistently improves PR-AUC with SMOTE (Extra Trees: 0.8085 → 0.8121; Random Forest: 0.7941 → 0.8114). Extra Trees is 3.7×–7× faster than Random Forest with higher PR-AUC across all 3 regimes and hits 98.6% precision (only 1 FP!) on Original data.")
+    add_bullet(doc, "LightGBM Leaf-Wise Instability Case Study:", "Unregularized leaf-wise LightGBM collapsed on 599:1 Original skew (0.3317 PR-AUC, 228 FP) and jumped +0.424 PR-AUC under SMOTE (0.7499, Opt-F1 0.8324) and ADASYN (0.7556, Opt-F1 0.8256).")
+    add_bullet(doc, "Linear, AdaBoost & Naive Bayes Extremes:", "Logistic Regression (SMOTE calibrated) achieves 0.8114 Opt-F1 ($3,902 cost) in 2.8s despite 0.1012 default F1. AdaBoost (ADASYN) hits 90.5% peak Recall yet triggers 3,663 FP uncalibrated. GaussianNB posts ~0.95 ROC-AUC yet <0.062 PR-AUC due to heavy non-Gaussian kurtosis.")
 
     add_figure(doc, "04_basic30_prauc_heatmap.png", "Figure 4: Complete 10 × 3 PR-AUC matrix across all 30 basic algorithm variations.")
-    add_figure(doc, "05_basic30_f1_vs_bestf1_heatmap.png", "Figure 5: Default-threshold (0.50) F1 vs. calibrated Optimal-F1. Prior shift under SMOTE/ADASYN severely depresses default F1 until thresholds are recalibrated.")
-
-    add_sub_heading(doc, "4.1 Deep Analytical Insights Across Model Families")
-    add_bullet(doc, "Tree Ensembles Lead Every Metric:", f"The top tier comprises Extra Trees, CatBoost, XGBoost, Random Forest, and LightGBM. {best_row['Variation']} achieves PR-AUC = {best_row['PR_AUC']:.4f} and Optimal F1 = {best_row['Best_F1']:.4f}, keeping false positives to single digits across 56,651 legitimate transactions.")
-    add_bullet(doc, "Why Original vs. SMOTE Depends on Model Architecture:", "XGBoost (0.8305), CatBoost (0.8248), and MLP Neural Net (0.8199) peaked on the unmodified Original distribution, where true base-rate probabilities remain well-calibrated. Conversely, Extra Trees (0.8085 → 0.8121) and Random Forest (0.7941 → 0.8114) gained modest PR-AUC under SMOTE, while default leaf-wise LightGBM suffered severe gradient instability on 599:1 Original data (0.3317 PR-AUC) and was dramatically rescued by SMOTE (0.7499, Opt-F1 0.8324) and ADASYN (0.7556, Opt-F1 0.8256).")
-    add_bullet(doc, "The ROC-AUC Trap & AdaBoost Extreme:", "GaussianNB scores ~0.95 ROC-AUC yet only ~0.05–0.06 PR-AUC because heavy non-Gaussian kurtosis in V14/V17 generates >1,200 false alarms. Meanwhile, AdaBoost (ADASYN) achieved the highest Recall across all 30 models (0.905) yet plunged to 0.023 Precision ($38,739 uncalibrated cost) until threshold calibration restored Optimal F1 to 0.7778.")
-    add_bullet(doc, "Multi-Ensemble Feature Consensus:", "All five tree ensembles independently rank V14, V17, V12, V10, and V11 among the strongest split predictors, providing cross-model structural explainability.")
-
-    add_figure(doc, "06_basic30_precision_recall_shift.png", "Figure 6: Precision–Recall operating point shifts induced by SMOTE and ADASYN at threshold 0.50.")
-    add_figure(doc, "08_basic30_roc_pr_curves.png", "Figure 7: ROC and Precision–Recall curves for the best variation of each of the top 6 distinct algorithms.")
-    add_figure(doc, "09_basic30_confusion_matrices.png", "Figure 8: Raw confusion matrix counts for the top 2 ensemble families across Original, SMOTE, and ADASYN regimes.")
-    add_figure(doc, "10_basic30_financial_cost.png", "Figure 9: Banking financial cost comparison (Missed Fraud USD + $10 × False Positives) showing up to " + f"{savings_pct:.1f}% total loss reduction vs. no detection.")
-    add_figure(doc, "12_feature_importance_consensus.png", "Figure 10: Normalized feature importance consensus across XGBoost, LightGBM, CatBoost, Random Forest, and Extra Trees.")
+    add_figure(doc, "05_basic30_f1_vs_bestf1_heatmap.png", "Figure 5: Default-threshold (0.50) F1 vs. calibrated Optimal F1 demonstrating Bayes prior-shift recovery.")
+    add_figure(doc, "08_basic30_roc_pr_curves.png", "Figure 6: ROC and Precision–Recall curves for the best variation of each of the Top 6 distinct algorithms.")
+    add_figure(doc, "09_basic30_confusion_matrices.png", "Figure 7: Holdout confusion matrix counts of XGBoost (#1) and CatBoost (#2) across all 3 regimes.")
+    add_figure(doc, "10_basic30_financial_cost.png", "Figure 8: Holdout banking financial cost simulation (up to 74.1% dollar loss reduction vs. no detection).")
+    add_figure(doc, "12_feature_importance_consensus.png", "Figure 9: Multi-ensemble feature importance consensus highlighting V14, V17, V12, V10, and V11.")
 
     # ---------------- SECTION 5: ADVANCED DIMENSIONALITY REDUCTION ----------------
-    add_section_heading(doc, "5.", "Advanced Pipelines: PCA, Leakage-Free Parametric t-SNE & UMAP")
-    add_body(
+    add_h1(doc, "5.", "Advanced Dimensionality Reduction: PCA, Parametric t-SNE & UMAP")
+    add_p(
         doc,
-        f"Based on the 30-model benchmark, the Top 4 distinct ensemble algorithms ({', '.join(top4_algs)}) were paired with three dimensionality reduction paradigms: "
-        f"linear PCA (15D, 10D, 2D), non-linear UMAP (10D, 2D with native out-of-sample .transform()), and Leakage-Free Parametric t-SNE (2D). "
-        f"Because Barnes-Hut t-SNE is non-parametric and lacks .transform(), embedding train and test jointly would leak test geometry. "
-        f"Instead, we fitted t-SNE exclusively on a stratified training anchor ({dr_meta['tsne_anchor_size']:,} points preserving 100% of training frauds) "
-        f"and trained an MLPRegressor out-of-sample encoder (training fit R² = {dr_meta['tsne_encoder_r2']:.4f}) to project full X_train and unseen X_test."
+        f"The Top 4 algorithms from Section 4 ({', '.join(top4)}) were paired with PCA (15D, 10D, 2D), Leakage-Free Parametric t-SNE (2D), and UMAP (10D, 2D) — 24 pipelines total. "
+        f"To eliminate transductive leakage in t-SNE, we fitted Barnes-Hut t-SNE exclusively on a stratified training anchor ({dr_meta['tsne_anchor_size']:,} points retaining 100% of training frauds) "
+        f"and trained an MLPRegressor out-of-sample encoder (R² = {dr_meta['tsne_encoder_r2']:.4f}) to project full training and unseen test splits."
     )
-
-    adv_headers = ["#", "DR Pipeline", "Dims", "PR-AUC", "Δ vs 30D", "ROC-AUC", "F1(0.5)", "Opt-F1", "Opt Cost($)", "Train(s)"]
-    adv_rows = []
-    for idx, r in df_adv.iterrows():
-        adv_rows.append([
-            str(idx + 1), r["Pipeline"], f"{int(r['Dimensions'])}D", f"{r['PR_AUC']:.4f}",
-            f"{r['Delta_PR_AUC']:+.4f}", f"{r['ROC_AUC']:.4f}", f"{r['F1']:.4f}",
-            f"{r['Best_F1']:.4f}", f"${r['Opt_Total_Cost_USD']:,.0f}", f"{r['Train_Time_Sec']:.1f}",
-        ])
-    add_styled_table(doc, adv_headers, adv_rows, highlight_top=4, font_size=8.0)
+    adv_headers = ["#", "DR Pipeline", "Dims", "PR-AUC", "Δ vs 30D", "ROC", "F1(0.5)", "Opt-F1", "Opt Cost($)", "Train(s)"]
+    adv_rows = [
+        [str(i + 1), r["Pipeline"], f"{int(r['Dimensions'])}D", f"{r['PR_AUC']:.4f}", f"{r['Delta_PR_AUC']:+.4f}",
+         f"{r['ROC_AUC']:.4f}", f"{r['F1']:.4f}", f"{r['Best_F1']:.4f}", f"${r['Opt_Total_Cost_USD']:,.0f}", f"{r['Train_Time_Sec']:.1f}"]
+        for i, (_, r) in enumerate(df_adv.iterrows())
+    ]
+    add_fin_table(doc, adv_headers, adv_rows, highlight_rows={1, 2, 9}, font_size=7.8)
 
     cum10 = dr_meta["pca_cumulative_variance"][9] * 100
     cum15 = dr_meta["pca_cumulative_variance"][14] * 100
-    add_body(
+    add_p(
         doc,
-        f"Our PCA scree analysis confirms a crucial domain property: because V1–V28 are already principal components, the standardized eigenspectrum is nearly flat "
-        f"(10 components explain only {cum10:.1f}% variance; 15 components explain {cum15:.1f}%). Consequently, linear truncation discards high-signal fraud axes. "
-        f"At 2 dimensions, however, non-linear UMAP-2D and Parametric t-SNE-2D dramatically outperform linear PCA-2D in both visual separability and classifier PR-AUC. "
-        f"The strongest compressed pipeline is {best_dr['Pipeline']} (PR-AUC = {best_dr['PR_AUC']:.4f}, Δ = {best_dr['Delta_PR_AUC']:+.4f} vs. full 30D baseline). "
-        f"In production, full 30D features should remain primary for tree-ensemble authorization scoring, while UMAP-2D / Parametric t-SNE-2D should power visual fraud-ring investigation and latent drift monitoring."
+        f"Because V1–V28 are pre-orthogonalized, the standardized PCA eigenspectrum is flat (10D = {cum10:.1f}% variance; 15D = {cum15:.1f}%). "
+        f"PCA-10D + CatBoost leads compressed pipelines (0.7306 PR-AUC, Δ = −0.0941), while at 2 dimensions UMAP-2D + Extra Trees (0.6377 PR-AUC, 0.7296 Opt-F1) "
+        f"beats Parametric t-SNE-2D (0.4885) and exceeds linear PCA-2D (0.0284) by 22.4×. In production, retain full 30D features for tree-ensemble scoring and use UMAP-2D / Parametric t-SNE-2D for visual fraud-ring triage and latent drift alerts."
     )
-    add_figure(doc, "13_dr_pca_scree.png", "Figure 11: PCA variance scree plot demonstrating the flat eigenspectrum caused by pre-orthogonalized V1–V28 features.")
-    add_figure(doc, "14_dr_2d_manifolds.png", "Figure 12: Held-out test set 2D manifolds (all 95 unseen frauds vs. 4,000 normal transactions) under PCA-2D, Parametric t-SNE-2D, and UMAP-2D.")
-    add_figure(doc, "15_dr_performance_comparison.png", "Figure 13: PR-AUC comparison of Full 30D baseline against PCA, UMAP, and Parametric t-SNE representations across the Top 4 ensembles.")
-    add_figure(doc, "16_dr_delta_heatmap.png", "Figure 14: Exact Δ PR-AUC trade-off matrix relative to full 30D features.")
+    add_figure(doc, "13_dr_pca_scree.png", "Figure 10: PCA scree plot demonstrating the flat eigenspectrum of pre-orthogonalized V1–V28 features.")
+    add_figure(doc, "14_dr_2d_manifolds.png", "Figure 11: Held-out test set 2D manifolds comparing PCA-2D, Parametric t-SNE-2D (R²=0.97), and UMAP-2D.")
+    add_figure(doc, "15_dr_performance_comparison.png", "Figure 12: PR-AUC comparison of Full 30D baseline against PCA, UMAP, and Parametric t-SNE across Top 4 classifiers.")
+    add_figure(doc, "16_dr_delta_heatmap.png", "Figure 13: Exact Δ PR-AUC trade-off matrix relative to Full 30D features.")
 
-    # ---------------- SECTION 6: SERVING ARCHITECTURE ----------------
-    add_section_heading(doc, "6.", "Production Web App (Gradio), REST API (FastAPI) & Deployment")
-    add_body(
+    # ---------------- SECTION 6: SERVING STACK & VERIFIED API ----------------
+    add_h1(doc, "6.", "Production Serving: Editorial Risk-Desk UI, FastAPI & GitHub Pages")
+    add_p(
         doc,
-        "To eliminate training-serving skew, the top 5 distinct algorithms, the training-fitted RobustScaler, exact feature column order, and calibrated "
-        "optimal thresholds are packaged into models/model_bundle.joblib. Both user-facing services consume this single source of truth:"
+        "Top 5 distinct models, the training-fitted RobustScaler, exact feature ordering, and calibrated optimal thresholds are bundled into models/model_bundle.joblib to guarantee zero training-serving skew across both local services and our static web deployment."
     )
-    add_bullet(doc, "Gradio Web Application (app.py):", "Clean 5-tab Gradio Blocks interface featuring (1) Live Anomaly Scorer with real unseen holdout presets, interactive feature sliders/inputs, and 5-model consensus table; (2) Batch CSV Scanner; (3) Interactive 30-Model Benchmark Explorer; (4) PCA/t-SNE/UMAP Manifold Explorer; and (5) Embedded Markdown reader for algorithms/ documentation.")
-    add_bullet(doc, "FastAPI REST Service (api.py):", "Lightweight Pydantic-validated microservice exposing GET /health, GET /models, GET /samples, POST /predict, POST /predict/batch, and POST /predict/csv with automatic OpenAPI/Swagger UI at /docs.")
-    add_bullet(doc, "Static Hosting Deployment (G140A004_CreditCardAnomalyDetection_122926_AGY):", "Because GitHub Pages, Cloudflare Pages, and Firebase Hosting serve static assets, we also built a self-contained static web application under docs/ (with embedded real benchmark JSON, interactive client-side fraud scoring, threshold/cost simulator, and all 16 charts) plus firebase.json for zero-server public deployment.")
+    add_figure(doc, "17_risk_desk_web_ui.png", "Figure 14: Live handcrafted Editorial Fintech Risk-Desk interface deployed on GitHub Pages (yuwind26.github.io/G140A004CreditCardAnomalyDetection/).", width_in=6.2)
 
-    # ---------------- SECTION 7: RECOMMENDATIONS & DELIVERABLES ----------------
-    add_section_heading(doc, "7.", "Operational Recommendations & Artifact Inventory")
-    add_bullet(doc, "1. Champion-Challenger Deployment:", f"Serve {best_row['Variation']} as Champion alongside the #2 distinct ensemble in shadow mode via FastAPI, logging score divergence continuously.")
-    add_bullet(doc, "2. Tiered Risk Actions:", "Map calibrated probabilities to automated blocks (CRITICAL >= 0.85), step-up 3DS/OTP verification (HIGH >= optimal threshold), and asynchronous analyst review (MODERATE 0.15–0.50).")
-    add_bullet(doc, "3. Continuous Threshold & Drift Governance:", "Re-calibrate decision thresholds monthly against realized chargeback dollar recovery and monitor daily Population Stability Index (PSI) across V14, V17, V12, V10 and UMAP-2D latent space.")
-    add_bullet(doc, "4. Repository & Cloud Backup:", "All generated source code, algorithms/*.md documentation, results, static deployment build, PPTX, and DOCX reports are structured for GitHub upload (G140A004_CreditCardAnomalyDetection_122926_AGY) and Google Drive backup (CreditCardAnomalyDetection_G140A004).")
+    add_h2(doc, "6.1 Verified FastAPI Endpoint Output (scripts/verify_services.py)")
+    add_code_block(
+        doc,
+        '# Real holdout fraud case scored via POST /predict (uvicorn api:app --port 8000)\n'
+        '{\n'
+        '  "model_used": "XGBoost (Original)",\n'
+        '  "threshold_used": 0.45464,\n'
+        '  "fraud_probability": 0.999708,\n'
+        '  "prediction": 1,\n'
+        '  "label": "FRAUD",\n'
+        '  "risk_tier": "CRITICAL",\n'
+        '  "latency_ms": 5.251\n'
+        '}',
+    )
+
+    # ---------------- SECTION 7: RECOMMENDATIONS ----------------
+    add_h1(doc, "7.", "Production Operating Policy & Deliverables Inventory")
+    add_bullet(doc, "1. Champion-Challenger Serving:", "Deploy XGBoost (Original) as primary real-time scorer (<6 ms SLA) with CatBoost (Original) in shadow mode; reserve SMOTE-boosted Extra Trees / LightGBM for recall-focused async sweeps.")
+    add_bullet(doc, "2. Tiered Decision Governance:", "Auto-decline CRITICAL (p >= 0.85), trigger 3DS2/OTP challenge for HIGH (p >= 0.455), queue MODERATE (0.15–0.455) asynchronously, and re-optimize thresholds monthly against chargeback recovery.")
+    add_bullet(doc, "3. Continuous Drift Monitoring:", "Monitor daily PSI on V14, V17, V12, V10, overnight Hour 2–4 velocity surges, and UMAP-2D latent cluster shift.")
+    add_bullet(doc, "4. Repository & Archive Sync:", "All source code, algorithms/*.md specs, results, static website (gh-pages), 38-slide PPTX, and this monograph are pushed to GitHub (YuWind26/G140A004CreditCardAnomalyDetection) and packaged in CreditCardAnomalyDetection_G140A004.zip.")
 
     out_path = REPORTS_DIR / "G140A004_CreditCardAnomalyDetection_Report.docx"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(out_path))
-    print(f"Saved technical Word document to {out_path}")
+    try:
+        doc.save(str(out_path))
+        print(f"Saved editorial monograph Word document to {out_path}")
+    except PermissionError:
+        alt_path = out_path.with_name(out_path.stem + "_Editorial.docx")
+        doc.save(str(alt_path))
+        print(f"Primary DOCX is open/locked; saved editorial monograph Word document to {alt_path}")
 
 
 if __name__ == "__main__":
