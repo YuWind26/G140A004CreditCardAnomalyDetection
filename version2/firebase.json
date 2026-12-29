@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "g140a004-creditcardanomalydetection-122926-agy",
+    "public": "docs",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

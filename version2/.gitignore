@@ -1,0 +1,27 @@
+# Large raw dataset (>100MB GitHub limit) — keep local, document download/placement in README
+creditcard.csv
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.numba_cache/
+catboost_info/
+.pytest_cache/
+.venv/
+venv/
+
+# Serialized large model binaries (generated via training scripts)
+models/*.joblib
+
+# Secrets & OAuth tokens
+credentials.json
+token.json
+.env
+
+# OS & Office temp files
+.DS_Store
+Thumbs.db
+~$*
+
+# Local export archives
+CreditCardAnomalyDetection_G140A004.zip
