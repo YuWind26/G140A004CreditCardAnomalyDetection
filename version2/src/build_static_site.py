@@ -1,4 +1,4 @@
-"""Build a bespoke editorial Fintech Risk-Desk static website (docs/) — warm stone, deep pine & oxblood palette, zero AI slop."""
+"""Build bespoke editorial Fintech Risk-Desk static website (docs/) — fit-to-screen Plotly, KaTeX math, zero Pyodide breakage."""
 from __future__ import annotations
 
 import json
@@ -41,14 +41,20 @@ def export_compact_curves(basic_30: list) -> list:
             continue
         seen.add(alg)
         key = f"{alg}__{row['Sampling']}".replace(" ", "_")
+        pr_rec = [round(float(v), 4) for v in npz[f"{key}__pr_recall"][::2]]
+        pr_prec = [round(float(v), 4) for v in npz[f"{key}__pr_precision"][::2]]
+        # Ensure curve spans full Recall [0..1] cleanly when linearly subsampled on 56k-row arrays
+        if pr_rec and min(pr_rec) > 0.05:
+            pr_rec.append(0.0)
+            pr_prec.append(pr_prec[-1] if pr_prec else 1.0)
         curves.append({
             "label": row["Variation"],
             "pr_auc": row["PR_AUC"],
             "roc_auc": row["ROC_AUC"],
             "fpr": [round(float(v), 4) for v in npz[f"{key}__fpr"][::2]],
             "tpr": [round(float(v), 4) for v in npz[f"{key}__tpr"][::2]],
-            "pr_recall": [round(float(v), 4) for v in npz[f"{key}__pr_recall"][::2]],
-            "pr_precision": [round(float(v), 4) for v in npz[f"{key}__pr_precision"][::2]],
+            "pr_recall": pr_rec,
+            "pr_precision": pr_prec,
         })
         if len(curves) == 6:
             break
@@ -122,6 +128,9 @@ def build_static_site():
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
@@ -150,6 +159,8 @@ def build_static_site():
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      overflow-x: hidden;
       background: var(--paper);
       color: var(--ink);
       font-family: var(--sans);
@@ -171,11 +182,11 @@ def build_static_site():
     .masthead-inner {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 14px 28px;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
       flex-wrap: wrap;
     }
     .brand-block { display: flex; flex-direction: column; gap: 2px; }
@@ -229,44 +240,45 @@ def build_static_site():
       padding: 7px 11px;
       border: 1px solid var(--pine);
       border-radius: 5px;
-      font-weight: 500;
+      font-weight: 600;
       transition: background 0.15s, color 0.15s;
     }
     .nav-ext:hover { background: var(--pine); color: #ffffff; }
 
     /* Main Canvas */
-    .page { max-width: 1320px; margin: 0 auto; padding: 24px 28px 64px; }
+    .page { max-width: 1320px; width: 100%; margin: 0 auto; padding: 22px 24px 64px; }
 
     /* Unified Architectural Market Ledger Strip */
     .ledger-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       background: var(--surface);
       border: 1px solid var(--rule-strong);
       border-radius: 8px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       overflow: hidden;
     }
-    @media (max-width: 960px) { .ledger-strip { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .ledger-strip { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .ledger-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .ledger-strip { grid-template-columns: minmax(0, 1fr); } }
     .ledger-cell {
-      padding: 16px 20px;
+      padding: 15px 18px;
       border-right: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
     .ledger-cell:last-child { border-right: none; }
     .ledger-lbl {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--ink-3);
     }
     .ledger-num {
       font-family: var(--serif);
-      font-size: 30px;
+      font-size: 29px;
       font-weight: 500;
       letter-spacing: -0.02em;
       color: var(--ink);
@@ -281,7 +293,7 @@ def build_static_site():
     }
 
     /* Views */
-    .view { display: none; }
+    .view { display: none; width: 100%; }
     .view.active { display: block; animation: fadeIn 0.18s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
@@ -290,7 +302,7 @@ def build_static_site():
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 20px;
+      gap: 18px;
       flex-wrap: wrap;
       margin-bottom: 18px;
       padding-bottom: 14px;
@@ -307,17 +319,20 @@ def build_static_site():
     .section-intro p {
       margin: 0;
       color: var(--ink-2);
-      max-width: 720px;
+      max-width: 760px;
       font-size: 13.5px;
     }
 
-    /* Surfaces */
+    /* Surfaces — STRICT min-width: 0 & overflow: hidden so Plotly NEVER overflows grid tracks */
     .card {
       background: var(--surface);
       border: 1px solid var(--rule);
       border-radius: 8px;
-      padding: 20px 22px;
+      padding: 18px 20px;
       margin-bottom: 18px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .card-hd {
       display: flex;
@@ -336,12 +351,13 @@ def build_static_site():
     }
     .card-hd .hint { font-size: 12px; color: var(--ink-3); }
 
-    .layout-desk { display: grid; grid-template-columns: 430px 1fr; gap: 20px; align-items: start; }
-    .layout-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-    .layout-manifold { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
-    .layout-docs { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 1020px) {
-      .layout-desk, .layout-2, .layout-manifold, .layout-docs { grid-template-columns: 1fr; }
+    .layout-desk { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .layout-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .layout-manifold { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .layout-docs { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .layout-desk > *, .layout-2 > *, .layout-manifold > *, .layout-docs > * { min-width: 0; }
+    @media (max-width: 1080px) {
+      .layout-desk, .layout-2, .layout-manifold, .layout-docs { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* Preset Pills */
@@ -387,12 +403,13 @@ def build_static_site():
       cursor: pointer;
       margin-bottom: 16px;
     }
-    .feat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .feat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .feat-item {
       border: 1px solid var(--rule);
       border-radius: 6px;
       padding: 7px 9px;
       background: var(--paper);
+      min-width: 0;
     }
     .feat-item label {
       display: flex;
@@ -453,11 +470,11 @@ def build_static_site():
       background: var(--pine-soft);
       margin-bottom: 18px;
     }
-    .verdict-panel.is-fraud { background: var(--oxblood-soft); border-color: #e6beb9; }
+    .verdict-panel.is-fraud { background: var(--oxblood-soft); border-color: #dfb4ae; }
     .verdict-kicker {
       font-family: var(--mono);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--pine);
@@ -465,7 +482,7 @@ def build_static_site():
     .verdict-panel.is-fraud .verdict-kicker { color: var(--oxblood); }
     .verdict-headline {
       font-family: var(--serif);
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 500;
       margin: 2px 0 6px;
       color: var(--ink);
@@ -473,7 +490,7 @@ def build_static_site():
     .verdict-prob-col { text-align: right; }
     .verdict-prob {
       font-family: var(--serif);
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 500;
       line-height: 1;
       color: var(--ink);
@@ -484,29 +501,30 @@ def build_static_site():
       margin-top: 6px;
       font-family: var(--mono);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 3px 8px;
       border-radius: 4px;
       border: 1px solid currentColor;
+      background: #ffffff;
     }
-    .tier-LOW { color: var(--pine); background: #ffffff; }
-    .tier-MODERATE { color: var(--ochre); background: #ffffff; }
-    .tier-HIGH, .tier-CRITICAL { color: var(--oxblood); background: #ffffff; }
+    .tier-LOW { color: var(--pine); }
+    .tier-MODERATE { color: var(--ochre); }
+    .tier-HIGH, .tier-CRITICAL { color: var(--oxblood); }
 
     .meter-wrap { grid-column: 1 / -1; }
-    .meter-track { height: 7px; background: rgba(22, 21, 19, 0.1); border-radius: 4px; position: relative; }
+    .meter-track { height: 7px; background: rgba(17, 17, 16, 0.14); border-radius: 4px; position: relative; }
     .meter-bar { height: 100%; border-radius: 4px; transition: width 0.22s ease; }
     .meter-notch { position: absolute; top: -5px; width: 2px; height: 17px; background: var(--ink); }
     .verdict-foot {
       grid-column: 1 / -1;
       display: flex;
-      gap: 20px;
+      gap: 18px;
       flex-wrap: wrap;
       font-family: var(--mono);
       font-size: 11.5px;
       color: var(--ink-2);
       padding-top: 6px;
-      border-top: 1px solid rgba(22, 21, 19, 0.08);
+      border-top: 1px solid rgba(17, 17, 16, 0.10);
     }
 
     /* Segmented Filter Controls */
@@ -525,6 +543,7 @@ def build_static_site():
       border-radius: 6px;
       padding: 3px;
       gap: 2px;
+      flex-wrap: wrap;
     }
     .seg-btn {
       border: none;
@@ -547,22 +566,19 @@ def build_static_site():
       font-size: 12.5px;
       color: var(--ink);
     }
-    select.clean-select option {
-      background: var(--surface);
-      color: var(--ink);
-    }
+    select.clean-select option { background: var(--surface); color: var(--ink); }
 
     /* Financial Statement Tables */
-    .tbl-scroll { overflow-x: auto; max-height: 540px; }
+    .tbl-scroll { overflow-x: auto; max-height: 540px; width: 100%; }
     table.ledger { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     table.ledger thead th {
       text-align: left;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--ink-3);
-      padding: 10px 10px;
+      padding: 10px 9px;
       border-top: 1.5px solid var(--ink);
       border-bottom: 1px solid var(--rule-strong);
       background: var(--surface);
@@ -571,7 +587,7 @@ def build_static_site():
       z-index: 2;
     }
     table.ledger tbody td {
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid var(--rule);
       color: var(--ink);
       vertical-align: middle;
@@ -593,8 +609,8 @@ def build_static_site():
     .regime-pill.SMOTE { border-color: #9dc5b8; background: var(--pine-soft); color: var(--pine); }
     .regime-pill.ADASYN { border-color: #dfbe8f; background: var(--ochre-soft); color: var(--ochre); }
 
-    .bar-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
-    .micro-bar { width: 54px; height: 5px; background: var(--paper-deep); border-radius: 3px; overflow: hidden; display: inline-block; }
+    .bar-cell { display: inline-flex; align-items: center; gap: 7px; justify-content: flex-end; }
+    .micro-bar { width: 48px; height: 5px; background: var(--paper-deep); border-radius: 3px; overflow: hidden; display: inline-block; }
     .micro-bar > span { display: block; height: 100%; background: var(--pine); }
 
     .pos { color: var(--pine); font-weight: 600; }
@@ -606,11 +622,12 @@ def build_static_site():
     .note-item h4 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
     .note-item p { margin: 0; font-size: 12.8px; color: var(--ink-2); }
 
-    /* Plots & Figures */
-    .plot-area { width: 100%; min-height: 350px; }
-    .plot-tall { width: 100%; min-height: 430px; }
-    .fig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    @media (max-width: 820px) { .fig-grid { grid-template-columns: 1fr; } }
+    /* Plots & Figures — constrained strictly to container width */
+    .plot-area { width: 100%; max-width: 100%; height: 350px; overflow: hidden; }
+    .plot-tall { width: 100%; max-width: 100%; height: 420px; overflow: hidden; }
+    .plot-cost { width: 100%; max-width: 100%; height: 460px; overflow: hidden; }
+    .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 820px) { .fig-grid { grid-template-columns: minmax(0, 1fr); } }
     .fig-tile {
       background: var(--surface);
       border: 1px solid var(--rule);
@@ -618,12 +635,13 @@ def build_static_site():
       padding: 12px;
       cursor: zoom-in;
       transition: border-color 0.15s;
+      min-width: 0;
     }
     .fig-tile:hover { border-color: var(--ink); }
     .fig-tile img { width: 100%; height: auto; display: block; border-radius: 4px; }
     .fig-tile figcaption { margin-top: 8px; font-size: 12px; color: var(--ink-2); }
 
-    /* Docs Reader */
+    /* Docs Reader with KaTeX Math & Styled Markdown Tables */
     .doc-nav { display: flex; flex-direction: column; gap: 4px; }
     .doc-nav-btn {
       text-align: left;
@@ -632,21 +650,22 @@ def build_static_site():
       border-radius: 6px;
       background: transparent;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.8px;
       color: var(--ink-2);
       cursor: pointer;
+      word-break: break-word;
     }
     .doc-nav-btn:hover { background: var(--paper-deep); color: var(--ink); }
     .doc-nav-btn.active { background: var(--surface); border-color: var(--rule-strong); color: var(--pine); font-weight: 600; }
 
-    .prose { font-size: 13.8px; color: var(--ink); line-height: 1.65; }
-    .prose h1, .prose h2, .prose h3 { font-family: var(--serif); font-weight: 500; color: var(--ink); margin: 18px 0 8px; }
+    .prose { font-size: 13.8px; color: var(--ink); line-height: 1.68; overflow-wrap: break-word; }
+    .prose h1, .prose h2, .prose h3 { font-family: var(--serif); font-weight: 500; color: var(--ink); margin: 20px 0 8px; }
     .prose h1 { font-size: 24px; margin-top: 0; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
     .prose h2 { font-size: 19px; }
     .prose h3 { font-size: 15.5px; }
     .prose pre {
       background: #1a1917;
-      color: #e9e6df;
+      color: #f3efe8;
       padding: 14px 16px;
       border-radius: 6px;
       overflow-x: auto;
@@ -657,14 +676,30 @@ def build_static_site():
     .prose code { font-family: var(--mono); font-size: 12.2px; background: var(--paper-deep); color: var(--ink); padding: 1px 5px; border-radius: 3px; }
     .prose pre code { background: transparent; padding: 0; color: #f3efe8; }
     .prose blockquote { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--pine); background: var(--pine-soft); color: var(--ink-2); border-radius: 0 5px 5px 0; }
-    .prose ul { padding-left: 20px; }
+    .prose ul, .prose ol { padding-left: 22px; }
+    .prose .math-block {
+      margin: 14px 0;
+      padding: 12px 16px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .prose table.md-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12.6px; }
+    .prose table.md-table th {
+      text-align: left; padding: 8px 10px; background: var(--paper);
+      border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule-strong);
+      font-weight: 600; color: var(--ink);
+    }
+    .prose table.md-table td { padding: 7px 10px; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
 
     /* Lightbox */
     .lightbox {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(22, 21, 19, 0.84);
+      background: rgba(17, 17, 16, 0.86);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -677,7 +712,7 @@ def build_static_site():
     footer.site-foot {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 20px 28px 40px;
+      padding: 20px 24px 40px;
       border-top: 1px solid var(--rule-strong);
       display: flex;
       justify-content: space-between;
@@ -704,7 +739,7 @@ def build_static_site():
       <button class="nav-tab" onclick="showView('v-economics', this)">Curves &amp; Cost</button>
       <button class="nav-tab" onclick="showView('v-docs', this)">Specs &amp; API</button>
       <span class="nav-sep"></span>
-      <a class="nav-ext" href="gradio-lite.html">Gradio Lite</a>
+      <a class="nav-ext" href="gradio-lite.html">Interactive Scorer</a>
     </nav>
   </div>
 </header>
@@ -754,7 +789,7 @@ def build_static_site():
             <span class="hint">Calibrated client scorer + offline champion reference</span>
           </div>
           <div id="verdict-panel" class="verdict-panel"></div>
-          <div id="plot-contrib" class="plot-area" style="min-height:300px;"></div>
+          <div id="plot-contrib" class="plot-area" style="height:300px;"></div>
         </div>
 
         <div class="card">
@@ -913,7 +948,7 @@ def build_static_site():
         <h3>Total Holdout Economic Loss (Top 12 Most Cost-Effective Models)</h3>
         <span class="hint">Default cutoff vs. calibrated operating threshold against no-model baseline</span>
       </div>
-      <div id="plot-cost" class="plot-tall"></div>
+      <div id="plot-cost" class="plot-cost"></div>
     </div>
 
     <div class="card">
@@ -930,7 +965,7 @@ def build_static_site():
     <div class="section-intro">
       <div>
         <h2>Algorithm Specifications &amp; Serving Interfaces</h2>
-        <p>Mathematical foundations and runnable Python implementations stored in <code>algorithms/</code>, alongside the local Gradio app and FastAPI REST service contract.</p>
+        <p>Mathematical foundations (typeset via KaTeX) and runnable Python implementations stored in <code>algorithms/</code>, alongside the local Gradio app and FastAPI REST service contract.</p>
       </div>
     </div>
 
@@ -981,10 +1016,11 @@ let DATA = null;
 let ACTIVE_PRESET = 0;
 let ACTIVE_REGIME = "All";
 let CURRENT_FEATS = {};
+let RENDERED_VIEWS = { "v-workbench": true };
 const EDIT_FEATS = ["Amount", "Time", "V17", "V14", "V12", "V10", "V11", "V4", "V16", "V7"];
 const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] };
-const FONT = { family: "Plus Jakarta Sans, -apple-system, sans-serif", size: 11.5, color: "#161513" };
-const SERIES = ["#1b4d3e", "#2c4a6e", "#9f2b23", "#965a14", "#5c4d7d", "#4a4640"];
+const FONT = { family: "Plus Jakarta Sans, -apple-system, sans-serif", size: 11.2, color: "#111110" };
+const SERIES = ["#164436", "#224066", "#8e1f18", "#854d0e", "#5c4d7d", "#4a4640"];
 
 const FIGURES = [
   ["01_eda_class_imbalance_amount.png", "Figure 1 — Extreme 599:1 class imbalance and bimodal transaction amount distribution."],
@@ -997,17 +1033,36 @@ const FIGURES = [
   ["13_dr_pca_scree.png", "Figure 8 — PCA scree plot confirming V1–V28 are pre-orthogonalized components."]
 ];
 
+function fitPlotsIn(containerId) {
+  if (!window.Plotly) return;
+  document.querySelectorAll("#" + containerId + " .js-plotly-plot").forEach(el => {
+    const w = Math.max(260, el.parentElement.clientWidth - 2);
+    Plotly.relayout(el, { width: w });
+    Plotly.Plots.resize(el);
+  });
+}
+
 function showView(id, btn) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   btn.classList.add("active");
-  setTimeout(() => {
-    document.querySelectorAll("#" + id + " .js-plotly-plot").forEach(el => {
-      if (window.Plotly) Plotly.Plots.resize(el);
-    });
-  }, 40);
+
+  requestAnimationFrame(() => {
+    if (DATA && !RENDERED_VIEWS[id]) {
+      RENDERED_VIEWS[id] = true;
+      if (id === "v-basic30") renderBasicCharts();
+      if (id === "v-manifolds") renderDRCharts();
+      if (id === "v-economics") renderEconomicsCharts();
+    }
+    setTimeout(() => fitPlotsIn(id), 40);
+  });
 }
+
+window.addEventListener("resize", () => {
+  const active = document.querySelector(".view.active");
+  if (active) fitPlotsIn(active.id);
+});
 
 function sigmoid(z) { return 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z)))); }
 
@@ -1053,7 +1108,7 @@ function runScoring(presetMeta) {
 
   const vp = document.getElementById("verdict-panel");
   vp.className = "verdict-panel" + (isFraud ? " is-fraud" : "");
-  const barCol = isFraud ? "#9f2b23" : "#1b4d3e";
+  const barCol = isFraud ? "#8e1f18" : "#164436";
   const refText = presetMeta
     ? `<span>Ground Truth: <strong>${presetMeta.true_class === 1 ? "Fraud" : "Legitimate"}</strong></span><span>Champion XGBoost: <strong>${(presetMeta.best_model_prob * 100).toFixed(2)}%</strong></span>`
     : `<span>Mode: <strong>Modified What-If Input</strong></span>`;
@@ -1082,18 +1137,19 @@ function runScoring(presetMeta) {
   `;
 
   if (window.Plotly) {
+    const el = document.getElementById("plot-contrib");
     const top = Object.entries(res.contribs).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 10).reverse();
-    Plotly.react("plot-contrib", [{
-      type: "bar",
-      orientation: "h",
-      y: top.map(e => e[0]),
-      x: top.map(e => Number(e[1].toFixed(4))),
-      marker: { color: top.map(e => e[1] >= 0 ? "#9f2b23" : "#1b4d3e") },
+    Plotly.react(el, [{
+      type: "bar", orientation: "h",
+      y: top.map(e => e[0]), x: top.map(e => Number(e[1].toFixed(4))),
+      marker: { color: top.map(e => e[1] >= 0 ? "#8e1f18" : "#164436") },
       hovertemplate: "<b>%{y}</b><br>Log-odds contribution: %{x:+.4f}<extra></extra>"
     }], {
-      margin: { t: 26, r: 18, b: 40, l: 54 },
-      title: { text: "Top 10 Log-Odds Drivers (+ Raises Fraud Risk, − Lowers Risk)", font: { size: 12.5, color: "#4a4640" }, x: 0 },
-      xaxis: { title: "Contribution (wᵢ · xᵢ)", zeroline: true, zerolinecolor: "#161513", gridcolor: "#efece4" },
+      autosize: true,
+      height: 295,
+      margin: { t: 28, r: 16, b: 40, l: 48 },
+      title: { text: "Top 10 Log-Odds Drivers (+ Raises Fraud Risk, − Lowers Risk)", font: { size: 12, color: "#2e2b27" }, x: 0 },
+      xaxis: { title: "Contribution (wᵢ · xᵢ)", zeroline: true, zerolinecolor: "#111110", gridcolor: "#ebe6dc" },
       yaxis: { automargin: true },
       font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
     }, PLOT_CFG);
@@ -1148,41 +1204,50 @@ function renderBasicCharts() {
     return m ? Number(m.PR_AUC.toFixed(4)) : 0;
   }));
 
-  Plotly.newPlot("plot-heatmap", [{
+  const hmEl = document.getElementById("plot-heatmap");
+  Plotly.newPlot(hmEl, [{
     type: "heatmap", x: regimes, y: algs, z,
     colorscale: [[0, "#f7f5f0"], [0.45, "#b7d3c6"], [0.8, "#2e6f5b"], [1, "#12352a"]],
     zmin: 0, zmax: 0.90,
+    colorbar: { thickness: 11, len: 0.9, tickfont: { size: 10, color: "#111110" } },
     text: z.map(row => row.map(v => v.toFixed(4))),
     texttemplate: "%{text}",
     hovertemplate: "<b>%{y}</b> (%{x})<br>PR-AUC: %{z:.4f}<extra></extra>"
   }], {
-    margin: { t: 16, r: 16, b: 40, l: 148 },
+    autosize: true,
+    width: Math.max(260, hmEl.clientWidth),
+    height: 410,
+    margin: { t: 12, r: 46, b: 36, l: 124 },
+    yaxis: { automargin: true },
     font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
   }, PLOT_CFG);
 
-  // Bespoke Dumbbell / Connected Dot Plot for SMOTE Prior-Shift Calibration Recovery
+  const dbEl = document.getElementById("plot-dumbbell");
   const sm = algs.map(a => DATA.basic_30.find(r => r.Algorithm === a && r.Sampling === "SMOTE"));
   const shapes = algs.map((a, i) => ({
     type: "line", x0: sm[i].F1, x1: sm[i].Best_F1, y0: a, y1: a,
-    line: { color: "#cfc8bc", width: 2.5 }
+    line: { color: "#c4bdb0", width: 2.5 }
   }));
-  Plotly.newPlot("plot-dumbbell", [
+  Plotly.newPlot(dbEl, [
     {
-      type: "scatter", mode: "markers", name: "Default F1 (p ≥ 0.50)",
+      type: "scatter", mode: "markers", name: "Default F1 (0.50)",
       y: algs, x: sm.map(r => r.F1),
-      marker: { color: "#9f2b23", size: 10, line: { color: "#ffffff", width: 1.5 } }
+      marker: { color: "#8e1f18", size: 9.5, line: { color: "#ffffff", width: 1.4 } }
     },
     {
-      type: "scatter", mode: "markers", name: "Calibrated Optimal F1",
+      type: "scatter", mode: "markers", name: "Calibrated Opt F1",
       y: algs, x: sm.map(r => r.Best_F1),
-      marker: { color: "#1b4d3e", size: 11, symbol: "diamond", line: { color: "#ffffff", width: 1.5 } }
+      marker: { color: "#164436", size: 10.5, symbol: "diamond", line: { color: "#ffffff", width: 1.4 } }
     }
   ], {
+    autosize: true,
+    width: Math.max(260, dbEl.clientWidth),
+    height: 410,
     shapes,
-    margin: { t: 38, r: 18, b: 44, l: 148 },
-    xaxis: { title: "F1-Score (SMOTE Regime)", range: [0, 0.95], gridcolor: "#efece4" },
-    yaxis: { gridcolor: "#f7f5f0" },
-    legend: { orientation: "h", y: 1.11 },
+    margin: { t: 40, r: 14, b: 42, l: 128 },
+    xaxis: { title: "F1-Score (SMOTE)", range: [0, 0.95], gridcolor: "#ebe6dc" },
+    yaxis: { automargin: true, gridcolor: "#f7f5f0" },
+    legend: { orientation: "h", x: 0, y: 1.11 },
     font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
   }, PLOT_CFG);
 }
@@ -1195,8 +1260,9 @@ function switchManifold(key, btn) {
 
 function renderManifold(key) {
   if (!window.Plotly) return;
+  const el = document.getElementById("plot-manifold");
   const m = DATA.manifolds[key];
-  Plotly.react("plot-manifold", [
+  Plotly.react(el, [
     {
       type: "scattergl", mode: "markers", name: "Legitimate (1,200 sample)",
       x: m.legit_x, y: m.legit_y,
@@ -1205,20 +1271,21 @@ function renderManifold(key) {
     {
       type: "scattergl", mode: "markers", name: "Fraud (All 95 holdout)",
       x: m.fraud_x, y: m.fraud_y,
-      marker: { color: "#9f2b23", size: 8, line: { color: "#ffffff", width: 1 } }
+      marker: { color: "#8e1f18", size: 8, line: { color: "#ffffff", width: 1 } }
     }
   ], {
-    margin: { t: 24, r: 16, b: 44, l: 48 },
-    xaxis: { title: "Embedding Axis 1", gridcolor: "#efece4", zeroline: false },
-    yaxis: { title: "Embedding Axis 2", gridcolor: "#efece4", zeroline: false },
-    legend: { orientation: "h", y: 1.09 },
+    autosize: true,
+    width: Math.max(260, el.clientWidth),
+    height: 410,
+    margin: { t: 36, r: 14, b: 42, l: 48 },
+    xaxis: { title: "Embedding Axis 1", gridcolor: "#ebe6dc", zeroline: false },
+    yaxis: { title: "Embedding Axis 2", gridcolor: "#ebe6dc", zeroline: false },
+    legend: { orientation: "h", x: 0, y: 1.10 },
     font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
   }, PLOT_CFG);
 }
 
-function renderDRSection() {
-  renderManifold("umap_2d");
-
+function renderDRTable() {
   let html = `<thead><tr><th>#</th><th>Pipeline</th><th>Method</th><th class="num">Dims</th><th class="num">PR-AUC</th><th class="num">&Delta; vs 30D</th><th class="num">ROC-AUC</th><th class="num">F1 (0.5)</th><th class="num">Opt F1</th><th class="num">Opt Cost</th><th class="num">Train</th></tr></thead><tbody>`;
   DATA.advanced_dr.forEach((r, i) => {
     const cls = r.Delta_PR_AUC >= 0 ? "pos" : "neg";
@@ -1238,80 +1305,91 @@ function renderDRSection() {
   });
   html += "</tbody>";
   document.getElementById("dr-table").innerHTML = html;
-
-  if (window.Plotly) {
-    const algs = [...new Set(DATA.advanced_dr.map(r => r.Algorithm))];
-    const order = ["30D Original", "PCA-15D", "PCA-10D", "UMAP-10D", "UMAP-2D", "t-SNE-2D (Parametric)", "PCA-2D"];
-    const traces = algs.map((alg, idx) => ({
-      type: "bar", name: alg, x: order,
-      y: order.map(dr => {
-        if (dr === "30D Original") {
-          const b = DATA.basic_30.find(r => r.Algorithm === alg && r.Sampling === "Original");
-          return b ? b.PR_AUC : 0;
-        }
-        const m = DATA.advanced_dr.find(r => r.Algorithm === alg && r.DR_Method === dr);
-        return m ? m.PR_AUC : 0;
-      }),
-      marker: { color: SERIES[idx % SERIES.length] }
-    }));
-    Plotly.newPlot("plot-dr-compare", traces, {
-      barmode: "group",
-      margin: { t: 36, r: 18, b: 68, l: 52 },
-      yaxis: { title: "PR-AUC", range: [0, 0.94], gridcolor: "#efece4" },
-      xaxis: { tickangle: -14 },
-      legend: { orientation: "h", y: 1.12 },
-      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-    }, PLOT_CFG);
-  }
 }
 
-function renderEconomics() {
-  if (window.Plotly) {
-    Plotly.newPlot("plot-pr", DATA.top_curves.map((c, i) => ({
-      type: "scatter", mode: "lines", name: `${c.label} (${c.pr_auc.toFixed(4)})`,
-      x: c.pr_recall, y: c.pr_precision, line: { color: SERIES[i % SERIES.length], width: 2.2 }
-    })), {
-      margin: { t: 16, r: 16, b: 46, l: 52 },
-      xaxis: { title: "Recall", range: [0, 1.02], gridcolor: "#efece4" },
-      yaxis: { title: "Precision", range: [0, 1.02], gridcolor: "#efece4" },
-      legend: { x: 0.02, y: 0.04, bgcolor: "rgba(255,255,255,0.92)", bordercolor: "#e4dfd5", borderwidth: 1 },
-      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-    }, PLOT_CFG);
+function renderDRCharts() {
+  renderManifold("umap_2d");
+  if (!window.Plotly) return;
+  const el = document.getElementById("plot-dr-compare");
+  const algs = [...new Set(DATA.advanced_dr.map(r => r.Algorithm))];
+  const order = ["30D Original", "PCA-15D", "PCA-10D", "UMAP-10D", "UMAP-2D", "t-SNE-2D (Parametric)", "PCA-2D"];
+  const traces = algs.map((alg, idx) => ({
+    type: "bar", name: alg, x: order,
+    y: order.map(dr => {
+      if (dr === "30D Original") {
+        const b = DATA.basic_30.find(r => r.Algorithm === alg && r.Sampling === "Original");
+        return b ? b.PR_AUC : 0;
+      }
+      const m = DATA.advanced_dr.find(r => r.Algorithm === alg && r.DR_Method === dr);
+      return m ? m.PR_AUC : 0;
+    }),
+    marker: { color: SERIES[idx % SERIES.length] }
+  }));
+  Plotly.newPlot(el, traces, {
+    autosize: true,
+    width: Math.max(260, el.clientWidth),
+    height: 345,
+    barmode: "group",
+    margin: { t: 40, r: 16, b: 68, l: 50 },
+    yaxis: { title: "PR-AUC", range: [0, 0.94], gridcolor: "#ebe6dc" },
+    xaxis: { tickangle: -14, automargin: true },
+    legend: { orientation: "h", x: 0, y: 1.13 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+  }, PLOT_CFG);
+}
 
-    const rocTraces = DATA.top_curves.map((c, i) => ({
-      type: "scatter", mode: "lines", name: `${c.label} (${c.roc_auc.toFixed(4)})`,
-      x: c.fpr, y: c.tpr, line: { color: SERIES[i % SERIES.length], width: 2.2 }
-    }));
-    rocTraces.push({ type: "scatter", mode: "lines", name: "No-Skill", x: [0, 1], y: [0, 1], line: { color: "#cfc8bc", dash: "dash", width: 1.3 } });
-    Plotly.newPlot("plot-roc", rocTraces, {
-      margin: { t: 16, r: 16, b: 46, l: 52 },
-      xaxis: { title: "False Positive Rate", range: [0, 1.01], gridcolor: "#efece4" },
-      yaxis: { title: "True Positive Rate", range: [0, 1.02], gridcolor: "#efece4" },
-      legend: { x: 0.42, y: 0.05, bgcolor: "rgba(255,255,255,0.92)", bordercolor: "#e4dfd5", borderwidth: 1 },
-      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-    }, PLOT_CFG);
+function renderEconomicsCharts() {
+  if (!window.Plotly) return;
+  const prEl = document.getElementById("plot-pr");
+  Plotly.newPlot(prEl, DATA.top_curves.map((c, i) => ({
+    type: "scatter", mode: "lines", name: `${c.label} (${c.pr_auc.toFixed(4)})`,
+    x: c.pr_recall, y: c.pr_precision, line: { color: SERIES[i % SERIES.length], width: 2.2 }
+  })), {
+    autosize: true,
+    width: Math.max(260, prEl.clientWidth),
+    height: 410,
+    margin: { t: 16, r: 14, b: 44, l: 50 },
+    xaxis: { title: "Recall", range: [0, 1.02], gridcolor: "#ebe6dc" },
+    yaxis: { title: "Precision", range: [0, 1.02], gridcolor: "#ebe6dc" },
+    legend: { x: 0.02, y: 0.04, font: { size: 10.5 }, bgcolor: "rgba(255,255,255,0.92)", bordercolor: "#ddd7cc", borderwidth: 1 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+  }, PLOT_CFG);
 
-    const top12 = DATA.basic_30.slice().sort((a, b) => a.Opt_Total_Cost_USD - b.Opt_Total_Cost_USD).slice(0, 12).reverse();
-    Plotly.newPlot("plot-cost", [
-      { type: "bar", orientation: "h", name: "Default 0.50 Cost ($)", y: top12.map(r => r.Variation), x: top12.map(r => r.Total_Cost_USD), marker: { color: "#d8d2c7" } },
-      { type: "bar", orientation: "h", name: "Calibrated Optimal Cost ($)", y: top12.map(r => r.Variation), x: top12.map(r => r.Opt_Total_Cost_USD), marker: { color: "#1b4d3e" } }
-    ], {
-      barmode: "group",
-      margin: { t: 38, r: 24, b: 46, l: 205 },
-      xaxis: { title: "Total Holdout Financial Cost (USD)", gridcolor: "#efece4" },
-      shapes: [{ type: "line", x0: DATA.eda.test_total_fraud_usd, x1: DATA.eda.test_total_fraud_usd, y0: -0.5, y1: 11.5, line: { color: "#9f2b23", width: 1.8, dash: "dash" } }],
-      annotations: [{ x: DATA.eda.test_total_fraud_usd, y: 11.3, text: `No-model exposure ($${Math.round(DATA.eda.test_total_fraud_usd).toLocaleString()})`, showarrow: false, xanchor: "right", font: { color: "#9f2b23", size: 11 } }],
-      legend: { orientation: "h", y: 1.11 },
-      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-    }, PLOT_CFG);
-  }
+  const rocEl = document.getElementById("plot-roc");
+  const rocTraces = DATA.top_curves.map((c, i) => ({
+    type: "scatter", mode: "lines", name: `${c.label} (${c.roc_auc.toFixed(4)})`,
+    x: c.fpr, y: c.tpr, line: { color: SERIES[i % SERIES.length], width: 2.2 }
+  }));
+  rocTraces.push({ type: "scatter", mode: "lines", name: "No-Skill", x: [0, 1], y: [0, 1], line: { color: "#c4bdb0", dash: "dash", width: 1.3 } });
+  Plotly.newPlot(rocEl, rocTraces, {
+    autosize: true,
+    width: Math.max(260, rocEl.clientWidth),
+    height: 410,
+    margin: { t: 16, r: 14, b: 44, l: 50 },
+    xaxis: { title: "False Positive Rate", range: [0, 1.01], gridcolor: "#ebe6dc" },
+    yaxis: { title: "True Positive Rate", range: [0, 1.02], gridcolor: "#ebe6dc" },
+    legend: { x: 0.36, y: 0.04, font: { size: 10.5 }, bgcolor: "rgba(255,255,255,0.92)", bordercolor: "#ddd7cc", borderwidth: 1 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+  }, PLOT_CFG);
 
-  document.getElementById("fig-grid").innerHTML = FIGURES.map(([file, cap]) => `
-    <figure class="fig-tile" style="margin:0;" onclick="openLightbox('charts/${file}')">
-      <img src="charts/${file}" loading="lazy" alt="${cap}" />
-      <figcaption>${cap}</figcaption>
-    </figure>
-  `).join("");
+  const costEl = document.getElementById("plot-cost");
+  const top12 = DATA.basic_30.slice().sort((a, b) => a.Opt_Total_Cost_USD - b.Opt_Total_Cost_USD).slice(0, 12).reverse();
+  Plotly.newPlot(costEl, [
+    { type: "bar", orientation: "h", name: "Default 0.50 Cost ($)", y: top12.map(r => r.Variation), x: top12.map(r => r.Total_Cost_USD), marker: { color: "#d5cec2" } },
+    { type: "bar", orientation: "h", name: "Calibrated Optimal Cost ($)", y: top12.map(r => r.Variation), x: top12.map(r => r.Opt_Total_Cost_USD), marker: { color: "#164436" } }
+  ], {
+    autosize: true,
+    width: Math.max(260, costEl.clientWidth),
+    height: 450,
+    barmode: "group",
+    margin: { t: 44, r: 22, b: 46, l: 175 },
+    xaxis: { title: "Total Holdout Financial Cost (USD)", gridcolor: "#ebe6dc" },
+    yaxis: { automargin: true },
+    shapes: [{ type: "line", x0: DATA.eda.test_total_fraud_usd, x1: DATA.eda.test_total_fraud_usd, y0: -0.5, y1: 11.5, line: { color: "#8e1f18", width: 1.8, dash: "dash" } }],
+    annotations: [{ x: DATA.eda.test_total_fraud_usd, y: 11.3, text: `No-model exposure ($${Math.round(DATA.eda.test_total_fraud_usd).toLocaleString()})`, showarrow: false, xanchor: "right", font: { color: "#8e1f18", size: 11 }, bgcolor: "rgba(255,255,255,0.9)" }],
+    legend: { orientation: "h", x: 0, y: 1.10 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+  }, PLOT_CFG);
 }
 
 function openLightbox(src) {
@@ -1319,43 +1397,120 @@ function openLightbox(src) {
   document.getElementById("lightbox").classList.add("open");
 }
 
-/* Lightweight clean Markdown-to-HTML formatter for algorithms/*.md */
+/* Clean Markdown parser preserving LaTeX blocks ($$...$$ and $...$) + Markdown tables */
 function renderMarkdown(md) {
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const blocks = md.split(/```(\w*)\n([\s\S]*?)```/g);
+  const inlineFmt = s => {
+    // Protect inline math $...$ from markdown emphasis parsing
+    const mathTokens = [];
+    let protectedStr = s.replace(/\$([^$\n]+?)\$/g, (m) => {
+      mathTokens.push(m);
+      return `@@MATH${mathTokens.length - 1}@@`;
+    });
+    protectedStr = esc(protectedStr)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1");
+    return protectedStr.replace(/@@MATH(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
+  };
+
+  const parts = md.split(/```(\w*)\n([\s\S]*?)```/g);
   let out = "";
-  for (let i = 0; i < blocks.length; i++) {
-    if (i % 3 === 0) {
-      const lines = blocks[i].split("\n");
-      let inList = false;
-      for (const raw of lines) {
-        const line = raw.trimEnd();
-        if (!line.trim()) { if (inList) { out += "</ul>"; inList = false; } continue; }
-        if (line.startsWith("### ")) { if (inList) { out += "</ul>"; inList = false; } out += `<h3>${inlineFmt(esc(line.slice(4)))}</h3>`; }
-        else if (line.startsWith("## ")) { if (inList) { out += "</ul>"; inList = false; } out += `<h2>${inlineFmt(esc(line.slice(3)))}</h2>`; }
-        else if (line.startsWith("# ")) { if (inList) { out += "</ul>"; inList = false; } out += `<h1>${inlineFmt(esc(line.slice(2)))}</h1>`; }
-        else if (line.startsWith("> ")) { out += `<blockquote>${inlineFmt(esc(line.slice(2)))}</blockquote>`; }
-        else if (line.startsWith("- ")) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inlineFmt(esc(line.slice(2)))}</li>`; }
-        else if (line === "---") { out += `<hr style="border:none;border-top:1px solid var(--rule);margin:14px 0;" />`; }
-        else { if (inList) { out += "</ul>"; inList = false; } out += `<p>${inlineFmt(esc(line))}</p>`; }
-      }
-      if (inList) out += "</ul>";
-    } else if (i % 3 === 2) {
-      out += `<pre><code>${esc(blocks[i])}</code></pre>`;
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 3 === 2) {
+      out += `<pre><code>${esc(parts[i])}</code></pre>`;
+      continue;
     }
+    if (i % 3 !== 0) continue;
+
+    const lines = parts[i].split("\n");
+    let idx = 0;
+    let inUl = false;
+    const closeUl = () => { if (inUl) { out += "</ul>"; inUl = false; } };
+
+    while (idx < lines.length) {
+      const line = lines[idx].trimEnd();
+      const trimmed = line.trim();
+
+      if (!trimmed) { closeUl(); idx++; continue; }
+
+      // Display Math block $$ ... $$ (single or multi-line)
+      if (trimmed.startsWith("$$")) {
+        closeUl();
+        let mathBuf = trimmed;
+        if (!(trimmed.length > 2 && trimmed.endsWith("$$"))) {
+          idx++;
+          while (idx < lines.length) {
+            mathBuf += "\n" + lines[idx].trimEnd();
+            if (lines[idx].trim().endsWith("$$")) break;
+            idx++;
+          }
+        }
+        out += `<div class="math-block">${mathBuf}</div>`;
+        idx++;
+        continue;
+      }
+
+      // Markdown table
+      if (trimmed.startsWith("|") && idx + 1 < lines.length && lines[idx + 1].trim().startsWith("|") && lines[idx + 1].includes("---")) {
+        closeUl();
+        const parseRow = row => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+        const headers = parseRow(trimmed);
+        idx += 2; // skip header + separator
+        let tbl = `<div class="tbl-scroll"><table class="md-table"><thead><tr>${headers.map(h => `<th>${inlineFmt(h)}</th>`).join("")}</tr></thead><tbody>`;
+        while (idx < lines.length && lines[idx].trim().startsWith("|")) {
+          const cells = parseRow(lines[idx]);
+          tbl += `<tr>${cells.map(c => `<td>${inlineFmt(c)}</td>`).join("")}</tr>`;
+          idx++;
+        }
+        tbl += "</tbody></table></div>";
+        out += tbl;
+        continue;
+      }
+
+      if (trimmed.startsWith("### ")) { closeUl(); out += `<h3>${inlineFmt(trimmed.slice(4))}</h3>`; }
+      else if (trimmed.startsWith("## ")) { closeUl(); out += `<h2>${inlineFmt(trimmed.slice(3))}</h2>`; }
+      else if (trimmed.startsWith("# ")) { closeUl(); out += `<h1>${inlineFmt(trimmed.slice(2))}</h1>`; }
+      else if (trimmed.startsWith("> ")) { closeUl(); out += `<blockquote>${inlineFmt(trimmed.slice(2))}</blockquote>`; }
+      else if (trimmed.startsWith("- ")) {
+        if (!inUl) { out += "<ul>"; inUl = true; }
+        out += `<li>${inlineFmt(trimmed.slice(2))}</li>`;
+      } else if (/^\d+\.\s+/.test(trimmed)) {
+        if (!inUl) { out += "<ul>"; inUl = true; }
+        out += `<li>${inlineFmt(trimmed.replace(/^\d+\.\s+/, ""))}</li>`;
+      } else if (trimmed === "---") {
+        closeUl(); out += `<hr style="border:none;border-top:1px solid var(--rule);margin:14px 0;" />`;
+      } else {
+        closeUl(); out += `<p>${inlineFmt(trimmed)}</p>`;
+      }
+      idx++;
+    }
+    closeUl();
   }
   return out;
 }
-function inlineFmt(s) {
-  return s
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+function typesetMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+  } else {
+    setTimeout(() => typesetMath(el), 150);
+  }
 }
 
 function selectDoc(name, btn) {
   document.querySelectorAll(".doc-nav-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
-  document.getElementById("doc-prose").innerHTML = renderMarkdown(DATA.alg_docs[name] || "");
+  const el = document.getElementById("doc-prose");
+  el.innerHTML = renderMarkdown(DATA.alg_docs[name] || "");
+  typesetMath(el);
 }
 
 fetch("site_data.json").then(r => r.json()).then(d => {
@@ -1388,7 +1543,6 @@ fetch("site_data.json").then(r => r.json()).then(d => {
     </div>
   `;
 
-  // Workbench presets & inputs
   document.getElementById("preset-stack").innerHTML = d.samples.map((s, i) => `
     <button class="preset-btn ${i === 0 ? 'active' : ''}" onclick="selectPreset(${i})">
       <span>${s.label}</span>
@@ -1409,22 +1563,35 @@ fetch("site_data.json").then(r => r.json()).then(d => {
   };
   selectPreset(0);
 
-  // Mini top 5
   const top5 = d.basic_30.slice(0, 5);
   document.getElementById("mini-top5").innerHTML = `<thead><tr><th>Model Variation</th><th>Regime</th><th class="num">PR-AUC</th><th class="num">Opt F1</th><th class="num">Cutoff</th><th class="num">Holdout Cost</th></tr></thead><tbody>` +
     top5.map((r, i) => `<tr class="${i === 0 ? 'top-row' : ''}"><td><strong>${r.Variation}</strong></td><td><span class="regime-pill ${r.Sampling}">${r.Sampling}</span></td><td class="num"><strong>${r.PR_AUC.toFixed(4)}</strong></td><td class="num">${r.Best_F1.toFixed(4)}</td><td class="num">${r.Optimal_Threshold.toFixed(3)}</td><td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td></tr>`).join("") +
     "</tbody>";
 
   renderBasicTable();
-  renderBasicCharts();
-  renderDRSection();
-  renderEconomics();
+  renderDRTable();
+
+  document.getElementById("fig-grid").innerHTML = FIGURES.map(([file, cap]) => `
+    <figure class="fig-tile" style="margin:0;" onclick="openLightbox('charts/${file}')">
+      <img src="charts/${file}" loading="lazy" alt="${cap}" />
+      <figcaption>${cap}</figcaption>
+    </figure>
+  `).join("");
 
   const docNames = Object.keys(d.alg_docs);
   document.getElementById("doc-nav").innerHTML = docNames.map((name, i) =>
     `<button class="doc-nav-btn ${i === 0 ? 'active' : ''}" onclick="selectDoc('${name}', this)">${name}</button>`
   ).join("");
-  selectDoc(docNames[0]);
+  const params = new URLSearchParams(window.location.search);
+  const initDoc = params.get("doc") && d.alg_docs[params.get("doc")] ? params.get("doc") : docNames[0];
+  const docIdx = docNames.indexOf(initDoc);
+  selectDoc(initDoc, document.querySelectorAll(".doc-nav-btn")[docIdx >= 0 ? docIdx : 0]);
+  const initTab = params.get("tab");
+  if (initTab && document.getElementById(initTab)) {
+    const tabMap = { "v-workbench": 0, "v-basic30": 1, "v-manifolds": 2, "v-economics": 3, "v-docs": 4 };
+    const navBtns = document.querySelectorAll(".nav-tab");
+    showView(initTab, navBtns[tabMap[initTab] || 0]);
+  }
 });
 </script>
 </body>
@@ -1432,97 +1599,201 @@ fetch("site_data.json").then(r => r.json()).then(d => {
 """
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
-    # Matching warm editorial @gradio/lite companion page
-    weights_json = json.dumps(client_model)
-    samples_json = json.dumps(samples)
-    gradio_lite_html = f"""<!DOCTYPE html>
+    # Zero-dependency Interactive Scorer & CSV Batch Scanner (replaces broken Pyodide @gradio/lite micropip wheel error)
+    gradio_lite_html = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gradio Lite — Credit Card Anomaly Detection (G140A004)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500&family=Plus+Jakarta+Sans:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.css" />
+  <title>Interactive Scorer &amp; Batch CSV Scanner — Credit Card Anomaly Detection (G140A004)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    body {{ margin: 0; color-scheme: light; background: #f7f5f0; color: #111110; font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }}
-    .bar {{ background: #ffffff; border-bottom: 1px solid #c4bdb0; padding: 14px 26px; display: flex; justify-content: space-between; align-items: center; }}
-    .bar-title {{ font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 500; color: #111110; }}
-    .bar a {{ font-family: "JetBrains Mono", monospace; font-size: 12px; color: #164436; text-decoration: none; border: 1px solid #164436; padding: 6px 11px; border-radius: 5px; font-weight: 600; }}
-    .bar a:hover {{ background: #164436; color: #ffffff; }}
-    gradio-lite, .gradio-container, .dark {{
-      color-scheme: light !important;
-      --body-background-fill: #f7f5f0 !important;
-      --body-text-color: #111110 !important;
-      --background-fill-primary: #ffffff !important;
-      --block-background-fill: #ffffff !important;
-      --block-label-text-color: #111110 !important;
-      --input-background-fill: #ffffff !important;
-      --input-text-color: #111110 !important;
-    }}
+    :root {
+      color-scheme: light;
+      --paper: #f7f5f0; --surface: #ffffff; --ink: #111110; --ink-2: #2e2b27; --ink-3: #524d46;
+      --rule: #ddd7cc; --rule-strong: #c4bdb0; --pine: #164436; --pine-soft: #eaf3ef;
+      --oxblood: #8e1f18; --oxblood-soft: #fbeeed; --ochre: #854d0e;
+      --serif: "Newsreader", Georgia, serif; --sans: "Plus Jakarta Sans", -apple-system, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+    .bar { background: var(--surface); border-bottom: 1px solid var(--rule-strong); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .bar-title { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); }
+    .bar-sub { font-family: var(--mono); font-size: 11px; color: var(--pine); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .bar a { font-family: var(--mono); font-size: 12px; color: var(--pine); text-decoration: none; border: 1px solid var(--pine); padding: 7px 12px; border-radius: 5px; font-weight: 600; }
+    .bar a:hover { background: var(--pine); color: #ffffff; }
+    .wrap { max-width: 1160px; margin: 22px auto 60px; padding: 0 22px; }
+    .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 22px; margin-bottom: 18px; }
+    .card h2 { font-family: var(--serif); font-size: 22px; font-weight: 500; margin: 0 0 6px; color: var(--ink); }
+    .card p.desc { margin: 0 0 16px; color: var(--ink-2); font-size: 13.5px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    label { display: block; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+    input[type="number"], select { width: 100%; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--surface); color: var(--ink); font-family: var(--mono); font-size: 13px; }
+    select { font-family: var(--sans); }
+    input[type="range"] { width: 100%; accent-color: var(--pine); }
+    .btn { background: var(--ink); color: #ffffff; border: 1px solid var(--ink); padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #2c2a27; }
+    .btn-sec { background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .verdict { margin-top: 16px; padding: 16px 18px; border-radius: 7px; border: 1px solid var(--rule-strong); background: var(--pine-soft); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .verdict.fraud { background: var(--oxblood-soft); border-color: #dfb4ae; }
+    .verdict-lbl { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pine); }
+    .verdict.fraud .verdict-lbl { color: var(--oxblood); }
+    .verdict-val { font-family: var(--serif); font-size: 32px; font-weight: 500; color: var(--ink); }
+    .dropzone { border: 1.5px dashed var(--rule-strong); border-radius: 7px; padding: 18px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .tbl-wrap { overflow-x: auto; max-height: 420px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 9px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule-strong); background: var(--surface); position: sticky; top: 0; }
+    td { padding: 8px 9px; border-bottom: 1px solid var(--rule); color: var(--ink); font-family: var(--mono); }
+    .tag-f { color: var(--oxblood); background: var(--oxblood-soft); padding: 2px 7px; border-radius: 3px; font-weight: 700; }
+    .tag-l { color: var(--pine); background: var(--pine-soft); padding: 2px 7px; border-radius: 3px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <span class="bar-title">Credit Card Anomaly Detection · Gradio Lite</span>
-    <a href="index.html">Back to Risk Workbench</a>
-  </div>
-  <gradio-lite>
-import json
-import math
-import gradio as gr
+  <header class="bar">
+    <div>
+      <div class="bar-sub">G140A004 · Instant Browser Inference (Zero-Server Mode)</div>
+      <div class="bar-title">Interactive Anomaly Scorer &amp; CSV Batch Scanner</div>
+    </div>
+    <a href="index.html">&larr; Back to Full Benchmark Desk</a>
+  </header>
 
-MODEL = json.loads(r'''{weights_json}''')
-SAMPLES = json.loads(r'''{samples_json}''')
-SAMPLE_MAP = {{s["label"]: s for s in SAMPLES}}
+  <main class="wrap">
+    <section class="card">
+      <h2>Single Transaction Scorer</h2>
+      <p class="desc">Runs our calibrated Logistic Regression + RobustScaler model trained on <code>creditcard.csv</code> directly in your browser (instant, zero WebAssembly wheel downloads). For the full 5-ensemble Python Gradio app (XGBoost, CatBoost, MLP, Extra Trees, Random Forest), run <code>python app.py</code> locally.</p>
 
-def score_tx(preset_label, amount, v17, v14, v12, v10, v11, v4, threshold):
-    base = dict(SAMPLE_MAP[preset_label]["features"])
-    base["Amount"] = float(amount)
-    base["V17"] = float(v17)
-    base["V14"] = float(v14)
-    base["V12"] = float(v12)
-    base["V10"] = float(v10)
-    base["V11"] = float(v11)
-    base["V4"] = float(v4)
-    z = MODEL["intercept"]
-    for col, w in zip(MODEL["feature_cols"], MODEL["weights"]):
-        v = float(base.get(col, 0.0))
-        if col == "Time":
-            v = (v - MODEL["time_center"]) / MODEL["time_scale"]
-        elif col == "Amount":
-            v = (v - MODEL["amount_center"]) / MODEL["amount_scale"]
-        z += w * v
-    prob = 1.0 / (1.0 + math.exp(-max(-35.0, min(35.0, z))))
-    verdict = "Decline / Step-Up Challenge" if prob >= threshold else "Approve Transaction"
-    tier = "Critical" if prob >= 0.85 else ("High" if prob >= 0.50 else ("Moderate" if prob >= 0.15 else "Low"))
-    return f"### {{verdict}}\\n**Fraud Probability:** `{{prob*100:.2f}}%` · **Risk Tier:** `{{tier}}` · **Cutoff:** `{{threshold:.2f}}`"
+      <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin-bottom:14px;">
+        <div>
+          <label for="preset">Holdout Sample Preset</label>
+          <select id="preset"></select>
+        </div>
+        <div>
+          <label for="thresh">Decision Threshold: <span id="thresh-v" style="color:var(--ink);">0.50</span></label>
+          <input type="range" id="thresh" min="0.01" max="0.99" step="0.01" value="0.50" />
+        </div>
+      </div>
 
-def load_p(label):
-    f = SAMPLE_MAP[label]["features"]
-    return f["Amount"], f["V17"], f["V14"], f["V12"], f["V10"], f["V11"], f["V4"]
+      <div class="grid-4" id="inputs"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="scoreOne()">Score Transaction</button>
+        <button class="btn-sec" onclick="downloadSampleCsv()">Download 5-Row Sample CSV</button>
+      </div>
+      <div id="verdict" class="verdict">Loading model...</div>
+    </section>
 
-d0 = SAMPLES[0]["features"]
-with gr.Blocks(title="Credit Card Anomaly Detection — Gradio Lite") as demo:
-    gr.Markdown("## Interactive Browser Scoring (Gradio Lite WebAssembly)")
-    preset = gr.Dropdown(list(SAMPLE_MAP.keys()), value=SAMPLES[0]["label"], label="Holdout Case Preset")
-    with gr.Row():
-        amt = gr.Number(value=d0["Amount"], label="Amount (USD)")
-        v17 = gr.Number(value=d0["V17"], label="V17")
-        v14 = gr.Number(value=d0["V14"], label="V14")
-        v12 = gr.Number(value=d0["V12"], label="V12")
-    with gr.Row():
-        v10 = gr.Number(value=d0["V10"], label="V10")
-        v11 = gr.Number(value=d0["V11"], label="V11")
-        v4 = gr.Number(value=d0["V4"], label="V4")
-        th = gr.Slider(0.01, 0.99, value=0.50, step=0.01, label="Decision Threshold")
-    btn = gr.Button("Score Transaction", variant="primary")
-    out = gr.Markdown()
-    preset.change(load_p, [preset], [amt, v17, v14, v12, v10, v11, v4])
-    btn.click(score_tx, [preset, amt, v17, v14, v12, v10, v11, v4, th], [out])
+    <section class="card">
+      <h2>Client-Side Batch CSV Anomaly Scanner</h2>
+      <p class="desc">Upload any CSV containing <code>Time</code>, <code>V1</code>–<code>V28</code>, and <code>Amount</code>. Scoring executes locally in your browser without uploading data to external servers.</p>
+      <div class="dropzone">
+        <input type="file" id="csv-file" accept=".csv" />
+        <button class="btn" onclick="scanCsv()">Scan Uploaded CSV</button>
+      </div>
+      <div id="batch-summary" style="margin-top:12px; font-family:var(--mono); font-size:12.5px; color:var(--ink-2);"></div>
+      <div class="tbl-wrap"><table id="batch-tbl"></table></div>
+    </section>
+  </main>
 
-demo.launch()
-  </gradio-lite>
+<script>
+let DATA = null;
+let CUR = {};
+const FIELDS = ["Amount", "Time", "V17", "V14", "V12", "V10", "V11", "V4"];
+
+function sigmoid(z) { return 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z)))); }
+function tier(p) { return p >= 0.85 ? "CRITICAL" : p >= 0.50 ? "HIGH" : p >= 0.15 ? "MODERATE" : "LOW"; }
+
+function predict(feats) {
+  const m = DATA.client_model;
+  let z = m.intercept;
+  for (let i = 0; i < m.feature_cols.length; i++) {
+    const c = m.feature_cols[i];
+    let v = Number(feats[c] || 0);
+    if (c === "Time") v = (v - m.time_center) / m.time_scale;
+    if (c === "Amount") v = (v - m.amount_center) / m.amount_scale;
+    z += m.weights[i] * v;
+  }
+  return sigmoid(z);
+}
+
+function loadPreset(i) {
+  const s = DATA.samples[i];
+  CUR = Object.assign({}, s.features);
+  FIELDS.forEach(f => { document.getElementById("f_" + f).value = Number(CUR[f]).toFixed(f === "Amount" || f === "Time" ? 2 : 4); });
+  scoreOne(s);
+}
+
+function scoreOne(meta) {
+  FIELDS.forEach(f => { CUR[f] = Number(document.getElementById("f_" + f).value || 0); });
+  const th = Number(document.getElementById("thresh").value);
+  const p = predict(CUR);
+  const isF = p >= th;
+  const v = document.getElementById("verdict");
+  v.className = "verdict" + (isF ? " fraud" : "");
+  v.innerHTML = `
+    <div>
+      <div class="verdict-lbl">${isF ? "Decline or Step-Up Challenge" : "Approve Transaction"}</div>
+      <div style="font-size:13px; color:var(--ink-2); margin-top:4px;">Risk Tier: <strong>${tier(p)}</strong> &middot; Threshold: <code>${th.toFixed(2)}</code>${meta ? ` &middot; Ground Truth: <strong>${meta.true_class === 1 ? "Fraud" : "Legit"}</strong>` : ""}</div>
+    </div>
+    <div class="verdict-val">${(p * 100).toFixed(2)}%</div>
+  `;
+}
+
+function downloadSampleCsv() {
+  const cols = DATA.client_model.feature_cols;
+  const lines = [cols.join(",")];
+  DATA.samples.forEach(s => lines.push(cols.map(c => s.features[c]).join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sample_holdout_transactions.csv";
+  a.click();
+}
+
+function scanCsv() {
+  const file = document.getElementById("csv-file").files[0];
+  if (!file) { document.getElementById("batch-summary").textContent = "Please choose a CSV file first (or click 'Download 5-Row Sample CSV' to test)."; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = reader.result.trim().split(/\r?\n/);
+    const hdr = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+    const th = Number(document.getElementById("thresh").value);
+    const t0 = performance.now();
+    const scored = [];
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const vals = lines[i].split(",");
+      const obj = {};
+      hdr.forEach((h, j) => { obj[h] = Number((vals[j] || "0").replace(/^"|"$/g, "")); });
+      const p = predict(obj);
+      scored.push({ row: i - 1, amount: obj.Amount || 0, v17: obj.V17 || 0, v14: obj.V14 || 0, prob: p, flag: p >= th });
+    }
+    const ms = (performance.now() - t0).toFixed(1);
+    const flagged = scored.filter(r => r.flag).length;
+    scored.sort((a, b) => b.prob - a.prob);
+    document.getElementById("batch-summary").textContent = `Scored ${scored.length.toLocaleString()} rows in ${ms} ms · Flagged Fraud: ${flagged} (${(flagged / Math.max(1, scored.length) * 100).toFixed(2)}%) at threshold ${th.toFixed(2)}`;
+    document.getElementById("batch-tbl").innerHTML =
+      `<thead><tr><th>Row</th><th>Amount ($)</th><th>V17</th><th>V14</th><th>Fraud Prob</th><th>Decision</th><th>Tier</th></tr></thead><tbody>` +
+      scored.slice(0, 100).map(r => `<tr><td>${r.row}</td><td>$${r.amount.toFixed(2)}</td><td>${r.v17.toFixed(3)}</td><td>${r.v14.toFixed(3)}</td><td><strong>${(r.prob*100).toFixed(2)}%</strong></td><td><span class="${r.flag ? 'tag-f' : 'tag-l'}">${r.flag ? 'FRAUD' : 'LEGIT'}</span></td><td>${tier(r.prob)}</td></tr>`).join("") +
+      "</tbody>";
+  };
+  reader.readAsText(file);
+}
+
+fetch("site_data.json").then(r => r.json()).then(d => {
+  DATA = d;
+  document.getElementById("inputs").innerHTML = FIELDS.map(f => `<div><label for="f_${f}">${f}</label><input type="number" step="0.01" id="f_${f}" onchange="scoreOne()" /></div>`).join("");
+  const ps = document.getElementById("preset");
+  ps.innerHTML = d.samples.map((s, i) => `<option value="${i}">${s.label} (${s.true_class === 1 ? "Fraud" : "Legit"})</option>`).join("");
+  ps.onchange = () => loadPreset(Number(ps.value));
+  document.getElementById("thresh").oninput = e => {
+    document.getElementById("thresh-v").textContent = Number(e.target.value).toFixed(2);
+    scoreOne();
+  };
+  loadPreset(0);
+});
+</script>
 </body>
 </html>
 """
@@ -1536,7 +1807,7 @@ demo.launch()
         }
     }
     (PROJECT_ROOT / "firebase.json").write_text(json.dumps(firebase_cfg, indent=2), encoding="utf-8")
-    print(f"Built editorial Fintech Risk-Desk static site in {DOCS_DIR}")
+    print(f"Built fit-to-screen editorial static site with KaTeX math in {DOCS_DIR}")
 
 
 if __name__ == "__main__":
