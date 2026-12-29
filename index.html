@@ -3,399 +3,885 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Risk Desk | G140A004 Credit Card Anomaly Detection</title>
+  <title>Credit Card Anomaly Detection — Empirical Risk Desk (G140A004)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
-      --obsidian: #0b1220;
-      --obsidian-2: #111b2e;
-      --canvas: #f4f6f9;
+      --paper: #f7f5f0;
+      --paper-deep: #efece4;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --ink: #0f172a;
-      --ink-muted: #475569;
-      --ink-faint: #64748b;
-      --rule: #dde3ec;
-      --rule-strong: #cbd5e1;
-      --teal: #0f766e;
-      --teal-soft: #f0fdfa;
-      --blue: #1d4ed8;
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
-      --crimson: #b91c1c;
-      --crimson-soft: #fef2f2;
-      --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      --sans: "Inter", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --ink: #161513;
+      --ink-2: #4a4640;
+      --ink-3: #7d766c;
+      --rule: #e4dfd5;
+      --rule-strong: #cfc8bc;
+      --pine: #1b4d3e;
+      --pine-soft: #eef5f2;
+      --oxblood: #9f2b23;
+      --oxblood-soft: #fbf1f0;
+      --ochre: #965a14;
+      --ochre-soft: #fbf6ec;
+      --slate-accent: #2c4a6e;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
     }
+
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.48; -webkit-font-smoothing: antialiased; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Top Risk-Desk Command Bar */
-    .topbar { background: var(--obsidian); color: #f8fafc; border-bottom: 1px solid #1e293b; }
-    .topbar-inner { max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark { width: 10px; height: 32px; background: var(--teal); border-radius: 2px; }
-    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: 0.01em; color: #ffffff; }
-    .brand-sub { font-size: 0.76rem; color: #94a3b8; font-family: var(--mono); margin-top: 2px; }
-    .topbar-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 4px; background: var(--obsidian-2); border: 1px solid #263449; font-size: 0.74rem; font-family: var(--mono); color: #cbd5e1; }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #14b8a6; }
-    .nav-link { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 4px; background: var(--teal); color: #ffffff; text-decoration: none; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.02em; transition: background 0.15s; }
-    .nav-link:hover { background: #115e59; }
+    /* Editorial Masthead */
+    .masthead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule-strong);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .masthead-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .brand-block { display: flex; flex-direction: column; gap: 2px; }
+    .brand-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pine);
+      font-weight: 600;
+    }
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.15;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 5px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { background: var(--paper); color: var(--ink); }
+    .nav-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .nav-sep { width: 1px; height: 18px; background: var(--rule-strong); margin: 0 6px; }
+    .nav-ext {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--pine);
+      text-decoration: none;
+      padding: 7px 11px;
+      border: 1px solid var(--pine);
+      border-radius: 5px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-ext:hover { background: var(--pine); color: #ffffff; }
 
-    /* Container & Metric Tape */
-    .shell { max-width: 1360px; margin: 0 auto; padding: 18px 24px 48px; }
-    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-    @media (max-width: 980px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .kpi-strip { grid-template-columns: 1fr; } }
-    .kpi-tile { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--teal); border-radius: 6px; padding: 12px 14px; }
-    .kpi-tile.warn { border-left-color: var(--amber); }
-    .kpi-tile.info { border-left-color: var(--blue); }
-    .kpi-tile.dark { border-left-color: var(--obsidian); }
-    .kpi-label { font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
-    .kpi-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.38rem; font-weight: 700; color: var(--ink); margin: 4px 0 2px; }
-    .kpi-foot { font-size: 0.76rem; color: var(--ink-muted); }
+    /* Main Canvas */
+    .page { max-width: 1320px; margin: 0 auto; padding: 24px 28px 64px; }
 
-    /* Navigation Tabs */
-    .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 18px; overflow-x: auto; }
-    .tab-btn { background: transparent; border: none; border-bottom: 2px solid transparent; padding: 10px 16px; font-size: 0.84rem; font-weight: 600; color: var(--ink-muted); cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
+    /* Unified Architectural Market Ledger Strip */
+    .ledger-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    @media (max-width: 960px) { .ledger-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .ledger-strip { grid-template-columns: 1fr; } }
+    .ledger-cell {
+      padding: 16px 20px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ledger-cell:last-child { border-right: none; }
+    .ledger-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+    }
+    .ledger-num {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger-num.pine { color: var(--pine); }
+    .ledger-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
 
-    /* Panels & Grids */
-    .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; margin-bottom: 16px; }
-    .panel-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
-    .panel-title { margin: 0; font-size: 0.94rem; font-weight: 700; letter-spacing: 0.01em; color: var(--ink); text-transform: uppercase; }
-    .panel-sub { font-size: 0.78rem; color: var(--ink-faint); }
-    .grid-desk { display: grid; grid-template-columns: 440px 1fr; gap: 16px; align-items: start; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 1060px) { .grid-desk, .grid-2 { grid-template-columns: 1fr; } }
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
-    /* Controls */
-    .field-row { margin-bottom: 12px; }
-    label.fld { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 4px; }
-    select, input[type="number"] { width: 100%; padding: 7px 9px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 0.84rem; font-family: var(--mono); }
-    select { font-family: var(--sans); }
-    select:focus, input[type="number"]:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15,118,110,0.12); }
-    input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
-    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .btn-group { display: flex; gap: 8px; margin-top: 12px; }
-    .btn { padding: 8px 14px; border-radius: 4px; font-size: 0.80rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
-    .btn-primary { background: var(--obsidian); color: #ffffff; }
-    .btn-primary:hover { background: #1e293b; }
-    .btn-ghost { background: var(--surface-alt); color: var(--ink); border-color: var(--rule-strong); }
-    .btn-ghost:hover { background: #e2e8f0; }
+    /* Section Header */
+    .section-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .section-intro h2 {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 500;
+      margin: 0 0 4px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .section-intro p {
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 720px;
+      font-size: 13.5px;
+    }
 
-    /* Decision Verdict Card */
-    .verdict-card { border: 1px solid var(--rule); border-left: 4px solid var(--teal); background: var(--teal-soft); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
-    .verdict-card.fraud { border-left-color: var(--crimson); background: var(--crimson-soft); border-color: #fecaca; }
-    .verdict-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tier-badge { display: inline-block; padding: 3px 9px; border-radius: 3px; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-    .tier-LOW { background: #dcfce7; color: #166534; }
-    .tier-MODERATE { background: #fef3c7; color: #92400e; }
-    .tier-HIGH { background: #fee2e2; color: #991b1b; }
-    .tier-CRITICAL { background: #991b1b; color: #ffffff; }
-    .verdict-prob { font-family: var(--mono); font-size: 2.0rem; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; color: var(--ink); }
-    .gauge-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; position: relative; margin: 10px 0 8px; overflow: visible; }
-    .gauge-fill { height: 100%; border-radius: 4px; transition: width 0.25s ease; }
-    .gauge-thresh { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--obsidian); }
-    .verdict-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.78rem; color: var(--ink-muted); font-family: var(--mono); }
+    /* Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .card-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-hd h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+    }
+    .card-hd .hint { font-size: 12px; color: var(--ink-3); }
 
-    /* Data Tables */
-    .controls-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
-    .controls-bar > div { min-width: 190px; }
-    .tbl-wrap { overflow-x: auto; max-height: 520px; border: 1px solid var(--rule); border-radius: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.80rem; }
-    thead th { background: var(--obsidian); color: #f1f5f9; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.70rem; padding: 9px 10px; text-align: left; position: sticky; top: 0; z-index: 2; }
-    tbody td { padding: 7px 10px; border-bottom: 1px solid var(--rule); color: var(--ink); }
-    tbody tr:nth-child(even) td { background: var(--surface-alt); }
-    tbody tr:hover td { background: #eef6f6; }
-    th.num, td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-    .regime-tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 0.70rem; font-family: var(--mono); font-weight: 600; }
-    .reg-Original { background: #e2e8f0; color: #0f172a; }
-    .reg-SMOTE { background: #ccfbf1; color: #115e59; }
-    .reg-ADASYN { background: #fef3c7; color: #92400e; }
-    .delta-pos { color: var(--teal); font-weight: 700; }
-    .delta-neg { color: var(--crimson); font-weight: 700; }
+    .layout-desk { display: grid; grid-template-columns: 430px 1fr; gap: 20px; align-items: start; }
+    .layout-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .layout-manifold { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+    .layout-docs { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1020px) {
+      .layout-desk, .layout-2, .layout-manifold, .layout-docs { grid-template-columns: 1fr; }
+    }
 
-    /* Interactive Plot Containers */
-    .plot-box { width: 100%; min-height: 360px; }
-    .plot-box-tall { width: 100%; min-height: 430px; }
-    .chart-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 14px; }
-    .fig-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; }
-    .fig-card img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 3px; }
-    .fig-cap { font-size: 0.76rem; font-family: var(--mono); color: var(--ink-muted); margin-top: 8px; }
+    /* Preset Pills */
+    .preset-stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .preset-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--sans);
+      font-size: 13px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--rule-strong); background: var(--surface); }
+    .preset-btn.active {
+      background: var(--surface);
+      border-color: var(--ink);
+      box-shadow: inset 3px 0 0 var(--ink);
+      font-weight: 600;
+    }
+    .tag-fraud { font-family: var(--mono); font-size: 10.5px; color: var(--oxblood); background: var(--oxblood-soft); padding: 2px 7px; border-radius: 3px; font-weight: 600; }
+    .tag-legit { font-family: var(--mono); font-size: 10.5px; color: var(--pine); background: var(--pine-soft); padding: 2px 7px; border-radius: 3px; font-weight: 600; }
 
-    /* Docs & Code */
-    pre.code-pane { margin: 0; background: var(--obsidian); color: #e2e8f0; padding: 16px; border-radius: 4px; font-family: var(--mono); font-size: 0.78rem; line-height: 1.55; white-space: pre-wrap; overflow-x: auto; max-height: 580px; }
+    /* Threshold & Feature Inputs */
+    .ctl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pine);
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .feat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .feat-item {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: var(--paper);
+    }
+    .feat-item label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .feat-item input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 5px 7px;
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .feat-item input[type="number"]:focus { outline: none; border-color: var(--pine); }
+
+    .action-row { display: flex; gap: 8px; }
+    .btn-ink {
+      flex: 1;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: #ffffff;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ink:hover { background: #2c2a27; }
+    .btn-outline {
+      padding: 10px 14px;
+      background: var(--surface);
+      color: var(--ink-2);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--paper); color: var(--ink); }
+
+    /* Decision Verdict Ledger */
+    .verdict-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 20px;
+      border-radius: 7px;
+      border: 1px solid var(--rule-strong);
+      background: var(--pine-soft);
+      margin-bottom: 18px;
+    }
+    .verdict-panel.is-fraud { background: var(--oxblood-soft); border-color: #e6beb9; }
+    .verdict-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pine);
+    }
+    .verdict-panel.is-fraud .verdict-kicker { color: var(--oxblood); }
+    .verdict-headline {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 500;
+      margin: 2px 0 6px;
+      color: var(--ink);
+    }
+    .verdict-prob-col { text-align: right; }
+    .verdict-prob {
+      font-family: var(--serif);
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .verdict-tier {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+    }
+    .tier-LOW { color: var(--pine); background: #ffffff; }
+    .tier-MODERATE { color: var(--ochre); background: #ffffff; }
+    .tier-HIGH, .tier-CRITICAL { color: var(--oxblood); background: #ffffff; }
+
+    .meter-wrap { grid-column: 1 / -1; }
+    .meter-track { height: 7px; background: rgba(22, 21, 19, 0.1); border-radius: 4px; position: relative; }
+    .meter-bar { height: 100%; border-radius: 4px; transition: width 0.22s ease; }
+    .meter-notch { position: absolute; top: -5px; width: 2px; height: 17px; background: var(--ink); }
+    .verdict-foot {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      padding-top: 6px;
+      border-top: 1px solid rgba(22, 21, 19, 0.08);
+    }
+
+    /* Segmented Filter Controls */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    select.clean-select {
+      padding: 7px 12px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    /* Financial Statement Tables */
+    .tbl-scroll { overflow-x: auto; max-height: 540px; }
+    table.ledger { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.ledger thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      padding: 10px 10px;
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    table.ledger tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+    table.ledger tbody tr:hover td { background: var(--paper); }
+    table.ledger tbody tr.top-row td { background: var(--pine-soft); }
+    table.ledger th.num, table.ledger td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .regime-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink-2);
+    }
+    .regime-pill.SMOTE { border-color: #9dc5b8; background: var(--pine-soft); color: var(--pine); }
+    .regime-pill.ADASYN { border-color: #dfbe8f; background: var(--ochre-soft); color: var(--ochre); }
+
+    .bar-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .micro-bar { width: 54px; height: 5px; background: var(--paper-deep); border-radius: 3px; overflow: hidden; display: inline-block; }
+    .micro-bar > span { display: block; height: 100%; background: var(--pine); }
+
+    .pos { color: var(--pine); font-weight: 600; }
+    .neg { color: var(--oxblood); font-weight: 600; }
+
+    /* Insight Notes Rail */
+    .note-item { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .note-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .note-item h4 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .note-item p { margin: 0; font-size: 12.8px; color: var(--ink-2); }
+
+    /* Plots & Figures */
+    .plot-area { width: 100%; min-height: 350px; }
+    .plot-tall { width: 100%; min-height: 430px; }
+    .fig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 820px) { .fig-grid { grid-template-columns: 1fr; } }
+    .fig-tile {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: zoom-in;
+      transition: border-color 0.15s;
+    }
+    .fig-tile:hover { border-color: var(--ink); }
+    .fig-tile img { width: 100%; height: auto; display: block; border-radius: 4px; }
+    .fig-tile figcaption { margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+
+    /* Docs Reader */
+    .doc-nav { display: flex; flex-direction: column; gap: 4px; }
+    .doc-nav-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .doc-nav-btn:hover { background: var(--paper-deep); color: var(--ink); }
+    .doc-nav-btn.active { background: var(--surface); border-color: var(--rule-strong); color: var(--pine); font-weight: 600; }
+
+    .prose { font-size: 13.8px; color: var(--ink); line-height: 1.65; }
+    .prose h1, .prose h2, .prose h3 { font-family: var(--serif); font-weight: 500; color: var(--ink); margin: 18px 0 8px; }
+    .prose h1 { font-size: 24px; margin-top: 0; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+    .prose h2 { font-size: 19px; }
+    .prose h3 { font-size: 15.5px; }
+    .prose pre {
+      background: #1a1917;
+      color: #e9e6df;
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .prose code { font-family: var(--mono); font-size: 12.2px; background: var(--paper-deep); padding: 1px 5px; border-radius: 3px; }
+    .prose pre code { background: transparent; padding: 0; color: inherit; }
+    .prose blockquote { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--pine); background: var(--pine-soft); color: var(--ink-2); border-radius: 0 5px 5px 0; }
+    .prose ul { padding-left: 20px; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 21, 19, 0.84);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 6px; background: #fff; padding: 8px; }
+
+    footer.site-foot {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 28px 40px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
   </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="brand-mark"></div>
-      <div>
-        <h1>CARD ANOMALY RISK DESK</h1>
-        <div class="brand-sub">G140A004_CreditCardAnomalyDetection_122926_AGY &nbsp;/&nbsp; 30 BASIC + 24 DR BENCHMARK</div>
-      </div>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand-block">
+      <span class="brand-eyebrow">G140A004 · Empirical Fraud Research &amp; Risk Desk</span>
+      <h1 class="brand-title">Credit Card Anomaly Detection</h1>
     </div>
-    <div class="topbar-meta">
-      <span class="status-chip"><span class="status-dot"></span><span id="hdr-model">INITIALIZING</span></span>
-      <span class="status-chip" id="hdr-scope">HOLDOUT: 56,746 TXNS</span>
-      <a class="nav-link" href="gradio-lite.html">GRADIO-LITE WASM</a>
-    </div>
+    <nav class="nav-links" role="tablist">
+      <button class="nav-tab active" onclick="showView('v-workbench', this)">Risk Workbench</button>
+      <button class="nav-tab" onclick="showView('v-basic30', this)">30-Model Study</button>
+      <button class="nav-tab" onclick="showView('v-manifolds', this)">PCA · t-SNE · UMAP</button>
+      <button class="nav-tab" onclick="showView('v-economics', this)">Curves &amp; Cost</button>
+      <button class="nav-tab" onclick="showView('v-docs', this)">Specs &amp; API</button>
+      <span class="nav-sep"></span>
+      <a class="nav-ext" href="gradio-lite.html">Gradio Lite</a>
+    </nav>
   </div>
 </header>
 
-<main class="shell">
-  <section class="kpi-strip" id="kpi-strip"></section>
+<main class="page">
+  <section class="ledger-strip" id="ledger-strip"></section>
 
-  <nav class="tab-bar" role="tablist">
-    <button class="tab-btn active" onclick="openTab('tab-desk', this)">Transaction Risk Desk</button>
-    <button class="tab-btn" onclick="openTab('tab-basic30', this)">30-Model Benchmark</button>
-    <button class="tab-btn" onclick="openTab('tab-dr', this)">PCA / t-SNE / UMAP Manifolds</button>
-    <button class="tab-btn" onclick="openTab('tab-curves', this)">Interactive ROC / PR &amp; Cost</button>
-    <button class="tab-btn" onclick="openTab('tab-docs', this)">Algorithm Specs &amp; FastAPI</button>
-  </nav>
+  <!-- VIEW 1: RISK WORKBENCH -->
+  <section id="v-workbench" class="view active">
+    <div class="section-intro">
+      <div>
+        <h2>Transaction Risk Workbench</h2>
+        <p>Inspect real unseen holdout transactions from <code>creditcard.csv</code>, adjust operating decision cutoffs, and perturb key principal components to observe live log-odds sensitivity.</p>
+      </div>
+    </div>
 
-  <!-- TAB 1: TRANSACTION RISK DESK -->
-  <section id="tab-desk" class="tab-pane active">
-    <div class="grid-desk">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Transaction Inspector</h2>
-          <span class="panel-sub">Real Holdout Presets &amp; What-If Inputs</span>
+    <div class="layout-desk">
+      <div class="card">
+        <div class="card-hd">
+          <h3>Holdout Case Presets</h3>
+          <span class="hint">Unseen 20% test split</span>
         </div>
-        <div class="field-row">
-          <label class="fld" for="preset-select">Holdout Sample Transaction</label>
-          <select id="preset-select"></select>
+        <div class="preset-stack" id="preset-stack"></div>
+
+        <div class="ctl-label">
+          <span>Decision Threshold</span>
+          <span class="mono" id="thresh-readout">0.50</span>
         </div>
-        <div class="field-row">
-          <label class="fld" for="thresh-range">Operating Decision Threshold: <span class="mono" id="thresh-val">0.50</span></label>
-          <input type="range" id="thresh-range" min="0.01" max="0.99" step="0.01" value="0.50" />
+        <input type="range" id="thresh-slider" min="0.01" max="0.99" step="0.01" value="0.50" />
+
+        <div class="card-hd" style="margin-top:4px; margin-bottom:10px;">
+          <h3>Key Signal Overrides</h3>
+          <span class="hint">Edit any value to simulate</span>
         </div>
-        <div class="field-row">
-          <label class="fld">Primary Risk Drivers (Editable Feature Overrides)</label>
-          <div class="feat-grid" id="feat-grid"></div>
-        </div>
-        <div class="btn-group">
-          <button class="btn btn-primary" onclick="scoreCurrent()">SCORE TRANSACTION</button>
-          <button class="btn btn-ghost" onclick="resetPreset()">RESET PRESET</button>
+        <div class="feat-list" id="feat-list"></div>
+
+        <div class="action-row">
+          <button class="btn-ink" onclick="runScoring()">Re-score transaction</button>
+          <button class="btn-outline" onclick="selectPreset(ACTIVE_PRESET)">Reset</button>
         </div>
       </div>
 
       <div>
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Authorization Decision &amp; Signal Decomposition</h2>
-            <span class="panel-sub">Client-Side Calibrated Linear Scorer + Offline Ensemble Reference</span>
+        <div class="card">
+          <div class="card-hd">
+            <h3>Authorization Verdict &amp; Feature Attribution</h3>
+            <span class="hint">Calibrated client scorer + offline champion reference</span>
           </div>
-          <div id="verdict-card" class="verdict-card"></div>
-          <div id="plot-feature-profile" class="plot-box" style="min-height:290px;"></div>
+          <div id="verdict-panel" class="verdict-panel"></div>
+          <div id="plot-contrib" class="plot-area" style="min-height:300px;"></div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Served Top-5 Model Reference</h2>
-            <span class="panel-sub">Holdout Test Performance (56,746 Unseen Transactions)</span>
+        <div class="card">
+          <div class="card-hd">
+            <h3>Top 5 Production Ensemble Benchmarks</h3>
+            <span class="hint">Evaluated on 56,746 unseen holdout transactions</span>
           </div>
-          <div class="tbl-wrap"><table id="top5-mini"></table></div>
+          <div class="tbl-scroll"><table class="ledger" id="mini-top5"></table></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: 30 BASIC ALGORITHMS -->
-  <section id="tab-basic30" class="tab-pane">
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">PR-AUC Matrix (10 Algorithms &times; 3 Regimes)</h2>
-          <span class="panel-sub">Hover cells for exact holdout PR-AUC</span>
-        </div>
-        <div id="plot-prauc-heatmap" class="plot-box-tall"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Prior-Shift Effect: Default vs. Calibrated F1</h2>
-          <span class="panel-sub">Threshold recalibration recovers SMOTE/ADASYN F1</span>
-        </div>
-        <div id="plot-f1-shift" class="plot-box-tall"></div>
+  <!-- VIEW 2: 30-MODEL STUDY -->
+  <section id="v-basic30" class="view">
+    <div class="section-intro">
+      <div>
+        <h2>30 Basic Algorithm Variations</h2>
+        <p>Ten diverse model families evaluated across unmodified Original, SMOTE, and ADASYN training regimes with strict train-only resampling and post-split deduplication.</p>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Complete 30-Model Benchmark Ledger</h2>
-        <span class="panel-sub">Leakage-Free Stratified Split (Original / SMOTE / ADASYN)</span>
-      </div>
-      <div class="controls-bar">
-        <div>
-          <label class="fld" for="filter-sampling">Sampling Regime</label>
-          <select id="filter-sampling" onchange="renderBasicTable()">
-            <option value="All">All Regimes (30)</option>
-            <option value="Original">Original (10)</option>
-            <option value="SMOTE">SMOTE (10)</option>
-            <option value="ADASYN">ADASYN (10)</option>
-          </select>
+    <div class="layout-2">
+      <div class="card">
+        <div class="card-hd">
+          <h3>PR-AUC Across Regimes (10 &times; 3 Matrix)</h3>
+          <span class="hint">Primary ranking metric at 0.167% fraud rate</span>
         </div>
-        <div>
-          <label class="fld" for="sort-basic">Sort Criterion</label>
-          <select id="sort-basic" onchange="renderBasicTable()">
+        <div id="plot-heatmap" class="plot-tall"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <h3>Prior-Shift Calibration Recovery (SMOTE)</h3>
+          <span class="hint">Default p &ge; 0.50 F1 vs. calibrated Optimal F1</span>
+        </div>
+        <div id="plot-dumbbell" class="plot-tall"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <div class="seg-group" id="regime-pills">
+          <button class="seg-btn active" onclick="setRegimeFilter('All', this)">All (30)</button>
+          <button class="seg-btn" onclick="setRegimeFilter('Original', this)">Original (10)</button>
+          <button class="seg-btn" onclick="setRegimeFilter('SMOTE', this)">SMOTE (10)</button>
+          <button class="seg-btn" onclick="setRegimeFilter('ADASYN', this)">ADASYN (10)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:var(--ink-3);">Sort by</span>
+          <select id="sort-basic" class="clean-select" onchange="renderBasicTable()">
             <option value="PR_AUC">PR-AUC (Primary)</option>
             <option value="Best_F1">Calibrated Optimal F1</option>
             <option value="F1">Default F1 (0.50)</option>
             <option value="ROC_AUC">ROC-AUC</option>
-            <option value="MCC">Matthews Correlation (MCC)</option>
-            <option value="Opt_Total_Cost_USD">Lowest Financial Cost ($)</option>
+            <option value="MCC">Matthews Correlation</option>
+            <option value="Opt_Total_Cost_USD">Lowest Holdout Cost ($)</option>
             <option value="Train_Time_Sec">Fastest Training (s)</option>
           </select>
         </div>
       </div>
-      <div class="tbl-wrap"><table id="basic-table"></table></div>
+      <div class="tbl-scroll"><table class="ledger" id="basic-table"></table></div>
     </div>
   </section>
 
-  <!-- TAB 3: PCA / t-SNE / UMAP -->
-  <section id="tab-dr" class="tab-pane">
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Interactive Holdout 2D Manifold Explorer</h2>
-          <span class="panel-sub">All 95 Unseen Holdout Frauds vs. 1,200 Legitimate Sample</span>
-        </div>
-        <div class="controls-bar" style="margin-bottom:8px;">
-          <div>
-            <label class="fld" for="manifold-select">Projection Engine</label>
-            <select id="manifold-select" onchange="renderManifoldPlot()">
-              <option value="umap_2d">UMAP-2D (Non-Linear Manifold)</option>
-              <option value="tsne_2d">Parametric t-SNE-2D (Out-of-Sample MLP Encoder)</option>
-              <option value="pca_2d">PCA-2D (Linear Projection)</option>
-            </select>
+  <!-- VIEW 3: MANIFOLDS -->
+  <section id="v-manifolds" class="view">
+    <div class="section-intro">
+      <div>
+        <h2>Dimensionality Reduction: PCA, Parametric t-SNE &amp; UMAP</h2>
+        <p>Evaluating linear and non-linear embeddings paired with the Top 4 classifiers (XGBoost, CatBoost, MLP Neural Net, Extra Trees). Parametric t-SNE uses a train-only MLP out-of-sample encoder to prevent transductive leakage.</p>
+      </div>
+    </div>
+
+    <div class="layout-manifold">
+      <div class="card">
+        <div class="filter-bar" style="margin-bottom:10px;">
+          <h3 style="margin:0; font-size:14.5px;">Unseen Holdout 2D Manifold</h3>
+          <div class="seg-group">
+            <button class="seg-btn active" onclick="switchManifold('umap_2d', this)">UMAP 2D</button>
+            <button class="seg-btn" onclick="switchManifold('tsne_2d', this)">Parametric t-SNE 2D</button>
+            <button class="seg-btn" onclick="switchManifold('pca_2d', this)">PCA 2D</button>
           </div>
         </div>
-        <div id="plot-manifold" class="plot-box-tall"></div>
+        <div id="plot-manifold" class="plot-tall"></div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">30D Baseline vs. Dimensionality Reduction PR-AUC</h2>
-          <span class="panel-sub">Top 4 Ensembles Across PCA, UMAP, and Parametric t-SNE</span>
+      <div class="card">
+        <div class="card-hd">
+          <h3>Empirical Geometry Notes</h3>
+          <span class="hint">Verified on holdout test set</span>
         </div>
-        <div id="plot-dr-bars" class="plot-box-tall"></div>
+        <div class="note-item">
+          <h4>Flat PCA Eigenspectrum</h4>
+          <p>Because V1–V28 are already pre-orthogonalized PCA components, 10 components capture only 39.5% of total variance (15D captures 56.3%). Linear PCA-2D collapses fraud into the normal cloud (PR-AUC &le; 0.028).</p>
+        </div>
+        <div class="note-item">
+          <h4>22.4&times; Non-Linear Gain at 2D</h4>
+          <p>UMAP-2D + Extra Trees reaches <strong>0.6377 PR-AUC</strong> (Opt-F1 0.7296), outperforming Parametric t-SNE-2D (0.4885) and beating linear PCA-2D by more than twenty-fold.</p>
+        </div>
+        <div class="note-item">
+          <h4>Leakage-Free Out-of-Sample t-SNE</h4>
+          <p>Fitted strictly on an 8,378-row training anchor preserving 100% of training frauds, then mapped to unseen test rows via a neural MLP encoder (<strong>R&sup2; = 0.9688</strong>).</p>
+        </div>
+        <div class="note-item">
+          <h4>Production Role</h4>
+          <p>Keep full 30D features for primary scoring (PCA-10D + CatBoost trails 30D by &minus;0.094 PR-AUC), and deploy UMAP-2D / Parametric t-SNE-2D for analyst triage maps and latent drift monitoring.</p>
+        </div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Advanced Dimensionality Reduction Ledger (24 Pipelines)</h2>
-        <span class="panel-sub">&Delta; PR-AUC measured directly against each classifier's Full 30D baseline</span>
+    <div class="card">
+      <div class="card-hd">
+        <h3>Full 30D Baseline vs. Compressed Representations</h3>
+        <span class="hint">PR-AUC across Top 4 classifiers</span>
       </div>
-      <div class="tbl-wrap"><table id="dr-table"></table></div>
+      <div id="plot-dr-compare" class="plot-area"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h3>Complete 24-Pipeline Dimensionality Reduction Ledger</h3>
+        <span class="hint">&Delta; PR-AUC measured relative to each algorithm's 30D Original baseline</span>
+      </div>
+      <div class="tbl-scroll"><table class="ledger" id="dr-table"></table></div>
     </div>
   </section>
 
-  <!-- TAB 4: INTERACTIVE CURVES & COST -->
-  <section id="tab-curves" class="tab-pane">
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Precision-Recall Curves (Top 6 Algorithms)</h2>
-          <span class="panel-sub">Primary discrimination diagnostic at 0.167% fraud rate</span>
-        </div>
-        <div id="plot-pr-curves" class="plot-box-tall"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">ROC Curves (Top 6 Algorithms)</h2>
-          <span class="panel-sub">False positive rate vs. true positive rate across thresholds</span>
-        </div>
-        <div id="plot-roc-curves" class="plot-box-tall"></div>
+  <!-- VIEW 4: CURVES & ECONOMICS -->
+  <section id="v-economics" class="view">
+    <div class="section-intro">
+      <div>
+        <h2>Discrimination Curves &amp; Banking Cost Simulation</h2>
+        <p>Evaluating every model against real holdout transaction exposure ($14,766.31 in missed fraud value plus $10 investigation cost per false positive alert).</p>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Banking Financial Cost Simulation (Top 12 Models)</h2>
-        <span class="panel-sub">Holdout Total Cost = Missed Fraud Amount ($) + $10 Investigation Cost per False Positive</span>
+    <div class="layout-2">
+      <div class="card">
+        <div class="card-hd">
+          <h3>Precision–Recall Curves (Top 6 Algorithms)</h3>
+          <span class="hint">Reveals precision retention above 70% recall</span>
+        </div>
+        <div id="plot-pr" class="plot-tall"></div>
       </div>
-      <div id="plot-cost-bars" class="plot-box-tall"></div>
+      <div class="card">
+        <div class="card-hd">
+          <h3>ROC Curves (Top 6 Algorithms)</h3>
+          <span class="hint">True positive rate vs. false positive rate</span>
+        </div>
+        <div id="plot-roc" class="plot-tall"></div>
+      </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">300-DPI Report Figures Archive</h2>
-        <span class="panel-sub">Identical publication figures embedded in PPTX and DOCX deliverables</span>
+    <div class="card">
+      <div class="card-hd">
+        <h3>Total Holdout Economic Loss (Top 12 Most Cost-Effective Models)</h3>
+        <span class="hint">Default cutoff vs. calibrated operating threshold against no-model baseline</span>
       </div>
-      <div class="chart-gallery" id="charts-gallery"></div>
+      <div id="plot-cost" class="plot-tall"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h3>300-DPI Report Figures</h3>
+        <span class="hint">Click any figure to inspect full resolution</span>
+      </div>
+      <div class="fig-grid" id="fig-grid"></div>
     </div>
   </section>
 
-  <!-- TAB 5: ALGORITHM DOCS & FASTAPI -->
-  <section id="tab-docs" class="tab-pane">
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Algorithm Documentation (algorithms/*.md)</h2>
-        <span class="panel-sub">Mathematical formulations and runnable Python implementations</span>
+  <!-- VIEW 5: SPECS & API -->
+  <section id="v-docs" class="view">
+    <div class="section-intro">
+      <div>
+        <h2>Algorithm Specifications &amp; Serving Interfaces</h2>
+        <p>Mathematical foundations and runnable Python implementations stored in <code>algorithms/</code>, alongside the local Gradio app and FastAPI REST service contract.</p>
       </div>
-      <div class="controls-bar">
-        <div>
-          <label class="fld" for="doc-select">Document File</label>
-          <select id="doc-select" onchange="renderDoc()"></select>
-        </div>
-      </div>
-      <pre id="doc-content" class="code-pane"></pre>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Local Gradio Risk Desk &amp; FastAPI Service Commands</h2>
-        <span class="panel-sub">Reproducible local execution endpoints</span>
+    <div class="layout-docs">
+      <div class="card" style="padding:14px;">
+        <div class="card-hd" style="margin-bottom:8px;">
+          <h3>algorithms/</h3>
+        </div>
+        <div class="doc-nav" id="doc-nav"></div>
       </div>
-      <pre class="code-pane"># Launch local Gradio Risk Desk (full top-5 ensemble bundle + CSV batch scanner)
-python app.py                              # http://127.0.0.1:7860
 
-# Launch local FastAPI REST Microservice
-uvicorn api:app --host 127.0.0.1 --port 8000   # OpenAPI Docs: http://127.0.0.1:8000/docs
+      <div class="card">
+        <article id="doc-prose" class="prose"></article>
+      </div>
+    </div>
 
-# Verify FastAPI health & model registry
+    <div class="card">
+      <div class="card-hd">
+        <h3>Local Execution &amp; FastAPI Service Contract</h3>
+        <span class="hint">Run directly from repository root</span>
+      </div>
+      <div class="prose">
+        <pre><code># 1. Start the full Python Gradio Risk Desk (top-5 ensemble bundle + CSV batch scanner)
+python app.py                                 # http://127.0.0.1:7860
+
+# 2. Start the typed FastAPI REST microservice
+uvicorn api:app --host 127.0.0.1 --port 8000  # OpenAPI Docs: http://127.0.0.1:8000/docs
+
+# 3. Verify health, model registry, and single-transaction prediction
 curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8000/models</pre>
+curl http://127.0.0.1:8000/models</code></pre>
+      </div>
     </div>
   </section>
 </main>
 
+<footer class="site-foot">
+  <span>G140A004_CreditCardAnomalyDetection_122926_AGY · ULB Credit Card Fraud Empirical Benchmark</span>
+  <span>54 Verified Pipelines (30 Basic + 24 DR) · Built without heavy frontend frameworks</span>
+</footer>
+
+<div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="Expanded chart" />
+</div>
+
 <script>
 let DATA = null;
+let ACTIVE_PRESET = 0;
+let ACTIVE_REGIME = "All";
 let CURRENT_FEATS = {};
-const KEY_FEATS = ["Time","Amount","V17","V14","V12","V10","V16","V11","V4","V7","V3","V2"];
-const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] };
-const PLOT_FONT = { family: "IBM Plex Sans, Inter, sans-serif", size: 11.5, color: "#0f172a" };
-const PALETTE = ["#0f766e", "#1d4ed8", "#b91c1c", "#b45309", "#6d28d9", "#0f172a"];
+const EDIT_FEATS = ["Amount", "Time", "V17", "V14", "V12", "V10", "V11", "V4", "V16", "V7"];
+const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] };
+const FONT = { family: "Plus Jakarta Sans, -apple-system, sans-serif", size: 11.5, color: "#161513" };
+const SERIES = ["#1b4d3e", "#2c4a6e", "#9f2b23", "#965a14", "#5c4d7d", "#4a4640"];
 
-const CHART_LIST = [
-  ["01_eda_class_imbalance_amount.png", "FIG 01 // CLASS IMBALANCE (599:1) & AMOUNT SKEW"],
-  ["02_eda_feature_correlations.png", "FIG 02 // FEATURE-TARGET PEARSON CORRELATIONS"],
-  ["03_eda_time_fraud_pattern.png", "FIG 03 // CIRCADIAN VOLUME VS. HOURLY FRAUD SPIKE"],
-  ["06_basic30_precision_recall_shift.png", "FIG 06 // PRECISION-RECALL SHIFT UNDER SMOTE & ADASYN"],
-  ["09_basic30_confusion_matrices.png", "FIG 09 // TOP-2 ENSEMBLE CONFUSION MATRICES"],
-  ["11_basic30_speed_vs_prauc.png", "FIG 11 // TRAINING LATENCY VS. PR-AUC PARETO FRONTIER"],
-  ["12_feature_importance_consensus.png", "FIG 12 // MULTI-ENSEMBLE FEATURE IMPORTANCE CONSENSUS"],
-  ["13_dr_pca_scree.png", "FIG 13 // PCA SCREE PLOT (PRE-ORTHOGONALIZED V1-V28)"],
-  ["16_dr_delta_heatmap.png", "FIG 16 // DELTA PR-AUC HEATMAP VS. FULL 30D BASELINE"]
+const FIGURES = [
+  ["01_eda_class_imbalance_amount.png", "Figure 1 — Extreme 599:1 class imbalance and bimodal transaction amount distribution."],
+  ["02_eda_feature_correlations.png", "Figure 2 — Pearson correlation of all 30 features with the fraud label."],
+  ["03_eda_time_fraud_pattern.png", "Figure 3 — 48-hour circadian transaction volume versus overnight fraud prevalence spikes."],
+  ["06_basic30_precision_recall_shift.png", "Figure 4 — Precision–recall operating trajectories induced by SMOTE and ADASYN at cutoff 0.50."],
+  ["09_basic30_confusion_matrices.png", "Figure 5 — Confusion matrices of top 2 ensemble families across Original, SMOTE, and ADASYN."],
+  ["11_basic30_speed_vs_prauc.png", "Figure 6 — Training latency versus PR-AUC Pareto frontier."],
+  ["12_feature_importance_consensus.png", "Figure 7 — Multi-ensemble feature importance consensus across V14, V17, V12, V10, and V11."],
+  ["13_dr_pca_scree.png", "Figure 8 — PCA scree plot confirming V1–V28 are pre-orthogonalized components."]
 ];
 
-function openTab(id, btn) {
-  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+function showView(id, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   btn.classList.add("active");
-  // Trigger Plotly resize when switching tabs
   setTimeout(() => {
     document.querySelectorAll("#" + id + " .js-plotly-plot").forEach(el => {
       if (window.Plotly) Plotly.Plots.resize(el);
@@ -403,188 +889,242 @@ function openTab(id, btn) {
   }, 40);
 }
 
-function sigmoid(z) { return 1.0 / (1.0 + Math.exp(-Math.max(-35, Math.min(35, z)))); }
+function sigmoid(z) { return 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z)))); }
 
-function predictClientLR(feats) {
+function scoreClientModel(feats) {
   const m = DATA.client_model;
   let z = m.intercept;
   const contribs = {};
   for (let i = 0; i < m.feature_cols.length; i++) {
-    const col = m.feature_cols[i];
-    let v = Number(feats[col] || 0);
-    if (col === "Time") v = (v - m.time_center) / m.time_scale;
-    if (col === "Amount") v = (v - m.amount_center) / m.amount_scale;
-    const c = m.weights[i] * v;
-    z += c;
-    contribs[col] = c;
+    const c = m.feature_cols[i];
+    let v = Number(feats[c] || 0);
+    if (c === "Time") v = (v - m.time_center) / m.time_scale;
+    if (c === "Amount") v = (v - m.amount_center) / m.amount_scale;
+    const part = m.weights[i] * v;
+    z += part;
+    contribs[c] = part;
   }
   return { prob: sigmoid(z), logit: z, contribs };
 }
 
-function tier(p) { return p >= 0.85 ? "CRITICAL" : p >= 0.50 ? "HIGH" : p >= 0.15 ? "MODERATE" : "LOW"; }
+function riskTier(p) { return p >= 0.85 ? "CRITICAL" : p >= 0.50 ? "HIGH" : p >= 0.15 ? "MODERATE" : "LOW"; }
 
-function loadPreset(idx) {
+function selectPreset(idx) {
+  ACTIVE_PRESET = idx;
+  document.querySelectorAll(".preset-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
   const s = DATA.samples[idx];
   CURRENT_FEATS = Object.assign({}, s.features);
-  KEY_FEATS.forEach(k => {
-    const el = document.getElementById("feat_" + k);
-    if (el) el.value = Number(CURRENT_FEATS[k]).toFixed(4);
+  EDIT_FEATS.forEach(k => {
+    const el = document.getElementById("in_" + k);
+    if (el) el.value = Number(CURRENT_FEATS[k]).toFixed(k === "Amount" || k === "Time" ? 2 : 4);
   });
-  scoreCurrent(s);
+  runScoring(s);
 }
 
-function resetPreset() {
-  loadPreset(Number(document.getElementById("preset-select").value));
-}
-
-function scoreCurrent(presetMeta) {
-  KEY_FEATS.forEach(k => {
-    const el = document.getElementById("feat_" + k);
+function runScoring(presetMeta) {
+  EDIT_FEATS.forEach(k => {
+    const el = document.getElementById("in_" + k);
     if (el) CURRENT_FEATS[k] = Number(el.value || 0);
   });
-  const thresh = Number(document.getElementById("thresh-range").value);
-  const res = predictClientLR(CURRENT_FEATS);
-  const prob = res.prob;
-  const pred = prob >= thresh ? 1 : 0;
-  const riskTier = tier(prob);
+  const thresh = Number(document.getElementById("thresh-slider").value);
+  const res = scoreClientModel(CURRENT_FEATS);
+  const isFraud = res.prob >= thresh;
+  const tier = riskTier(res.prob);
 
-  const card = document.getElementById("verdict-card");
-  card.className = "verdict-card" + (pred === 1 ? " fraud" : "");
-  const fillCol = pred === 1 ? "#b91c1c" : "#0f766e";
-  const refBlock = presetMeta
-    ? `<span>GROUND TRUTH: <strong>${presetMeta.true_class === 1 ? "FRAUD (1)" : "LEGIT (0)"}</strong></span><span>BEST ENSEMBLE SCORE: <strong>${(presetMeta.best_model_prob * 100).toFixed(2)}%</strong></span>`
-    : `<span>MODE: <strong>CUSTOM WHAT-IF VECTOR</strong></span>`;
+  const vp = document.getElementById("verdict-panel");
+  vp.className = "verdict-panel" + (isFraud ? " is-fraud" : "");
+  const barCol = isFraud ? "#9f2b23" : "#1b4d3e";
+  const refText = presetMeta
+    ? `<span>Ground Truth: <strong>${presetMeta.true_class === 1 ? "Fraud" : "Legitimate"}</strong></span><span>Champion XGBoost: <strong>${(presetMeta.best_model_prob * 100).toFixed(2)}%</strong></span>`
+    : `<span>Mode: <strong>Modified What-If Input</strong></span>`;
 
-  card.innerHTML = `
-    <div class="verdict-top">
-      <strong style="font-size:0.80rem;letter-spacing:0.06em;color:${fillCol};">${pred === 1 ? "ALERT // FLAG FOR BLOCK OR STEP-UP" : "CLEARED // APPROVE AUTHORIZATION"}</strong>
-      <span class="tier-badge tier-${riskTier}">TIER: ${riskTier}</span>
+  vp.innerHTML = `
+    <div>
+      <div class="verdict-kicker">${isFraud ? "Flagged for Intervention" : "Authorization Cleared"}</div>
+      <div class="verdict-headline">${isFraud ? "Decline or Step-Up Challenge" : "Approve Transaction"}</div>
+      <div style="font-size:12.5px; color:var(--ink-2);">Evaluated against operating threshold <span class="mono">${thresh.toFixed(2)}</span> (log-odds <span class="mono">${res.logit.toFixed(2)}</span>).</div>
     </div>
-    <div class="verdict-prob">${(prob * 100).toFixed(2)}% <span style="font-size:0.86rem;font-weight:500;color:#475569;">fraud probability (logit ${res.logit.toFixed(2)})</span></div>
-    <div class="gauge-track">
-      <div class="gauge-fill" style="width:${Math.min(100, prob * 100).toFixed(1)}%;background:${fillCol};"></div>
-      <div class="gauge-thresh" style="left:${(thresh * 100).toFixed(1)}%;" title="Decision Threshold ${thresh.toFixed(2)}"></div>
+    <div class="verdict-prob-col">
+      <div class="verdict-prob">${(res.prob * 100).toFixed(2)}%</div>
+      <span class="verdict-tier tier-${tier}">${tier} RISK</span>
     </div>
-    <div class="verdict-meta">
-      <span>THRESHOLD: <strong>${thresh.toFixed(2)}</strong></span>
-      <span>AMOUNT: <strong>$${Number(CURRENT_FEATS.Amount || 0).toFixed(2)}</strong></span>
-      ${refBlock}
+    <div class="meter-wrap">
+      <div class="meter-track">
+        <div class="meter-bar" style="width:${Math.min(100, res.prob * 100).toFixed(1)}%; background:${barCol};"></div>
+        <div class="meter-notch" style="left:${(thresh * 100).toFixed(1)}%;" title="Cutoff ${thresh.toFixed(2)}"></div>
+      </div>
+    </div>
+    <div class="verdict-foot">
+      <span>Amount: <strong>$${Number(CURRENT_FEATS.Amount || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</strong></span>
+      <span>Elapsed: <strong>${(Number(CURRENT_FEATS.Time || 0) / 3600).toFixed(1)}h</strong></span>
+      ${refText}
     </div>
   `;
 
-  // Interactive Log-Odds Contribution Decomposition Bar Chart
   if (window.Plotly) {
-    const entries = Object.entries(res.contribs)
-      .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-      .slice(0, 10)
-      .reverse();
-    Plotly.react("plot-feature-profile", [{
+    const top = Object.entries(res.contribs).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 10).reverse();
+    Plotly.react("plot-contrib", [{
       type: "bar",
       orientation: "h",
-      y: entries.map(e => e[0]),
-      x: entries.map(e => Number(e[1].toFixed(4))),
-      marker: { color: entries.map(e => e[1] >= 0 ? "#b91c1c" : "#0f766e") },
-      hovertemplate: "<b>%{y}</b><br>Log-Odds Contribution: %{x:+.4f}<extra></extra>"
+      y: top.map(e => e[0]),
+      x: top.map(e => Number(e[1].toFixed(4))),
+      marker: { color: top.map(e => e[1] >= 0 ? "#9f2b23" : "#1b4d3e") },
+      hovertemplate: "<b>%{y}</b><br>Log-odds contribution: %{x:+.4f}<extra></extra>"
     }], {
-      margin: { t: 28, r: 18, b: 38, l: 60 },
-      title: { text: "Top 10 Feature Contributions to Fraud Log-Odds (+ Increases Risk, - Decreases Risk)", font: { size: 12, color: "#0f172a" }, x: 0 },
-      xaxis: { title: "Log-Odds Contribution (w_i * x_i)", zeroline: true, zerolinecolor: "#0f172a", gridcolor: "#e2e8f0" },
+      margin: { t: 26, r: 18, b: 40, l: 54 },
+      title: { text: "Top 10 Log-Odds Drivers (+ Raises Fraud Risk, − Lowers Risk)", font: { size: 12.5, color: "#4a4640" }, x: 0 },
+      xaxis: { title: "Contribution (wᵢ · xᵢ)", zeroline: true, zerolinecolor: "#161513", gridcolor: "#efece4" },
       yaxis: { automargin: true },
-      font: PLOT_FONT,
-      paper_bgcolor: "#ffffff",
-      plot_bgcolor: "#ffffff"
+      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
     }, PLOT_CFG);
   }
 }
 
+function setRegimeFilter(val, btn) {
+  ACTIVE_REGIME = val;
+  document.querySelectorAll("#regime-pills .seg-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderBasicTable();
+}
+
 function renderBasicTable() {
-  const filt = document.getElementById("filter-sampling").value;
   const sortKey = document.getElementById("sort-basic").value;
   let rows = DATA.basic_30.slice();
-  if (filt !== "All") rows = rows.filter(r => r.Sampling === filt);
+  if (ACTIVE_REGIME !== "All") rows = rows.filter(r => r.Sampling === ACTIVE_REGIME);
   const asc = (sortKey === "Opt_Total_Cost_USD" || sortKey === "Train_Time_Sec");
   rows.sort((a, b) => asc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
 
-  let html = `<thead><tr><th>#</th><th>Model Variation</th><th>Regime</th><th class="num">PR-AUC</th><th class="num">ROC-AUC</th><th class="num">F1 (0.5)</th><th class="num">Opt-F1</th><th class="num">Prec</th><th class="num">Rec</th><th class="num">MCC</th><th class="num">Opt Cost ($)</th><th class="num">Train (s)</th></tr></thead><tbody>`;
+  let html = `<thead><tr><th>#</th><th>Model Variation</th><th>Regime</th><th class="num">PR-AUC</th><th class="num">ROC-AUC</th><th class="num">F1 (0.5)</th><th class="num">Opt F1</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">MCC</th><th class="num">Opt Cost</th><th class="num">Train</th></tr></thead><tbody>`;
   rows.forEach((r, i) => {
-    html += `<tr><td class="mono">${i + 1}</td><td><strong>${r.Variation}</strong></td><td><span class="regime-tag reg-${r.Sampling}">${r.Sampling}</span></td><td class="num"><strong>${r.PR_AUC.toFixed(4)}</strong></td><td class="num">${r.ROC_AUC.toFixed(4)}</td><td class="num">${r.F1.toFixed(4)}</td><td class="num">${r.Best_F1.toFixed(4)}</td><td class="num">${r.Precision.toFixed(3)}</td><td class="num">${r.Recall.toFixed(3)}</td><td class="num">${r.MCC.toFixed(3)}</td><td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td><td class="num">${r.Train_Time_Sec.toFixed(1)}</td></tr>`;
+    const pct = Math.min(100, Math.max(2, r.PR_AUC * 100));
+    html += `<tr class="${i === 0 ? 'top-row' : ''}">
+      <td class="mono">${i + 1}</td>
+      <td><strong>${r.Variation}</strong></td>
+      <td><span class="regime-pill ${r.Sampling}">${r.Sampling}</span></td>
+      <td class="num"><span class="bar-cell"><span class="micro-bar"><span style="width:${pct.toFixed(1)}%"></span></span><strong>${r.PR_AUC.toFixed(4)}</strong></span></td>
+      <td class="num">${r.ROC_AUC.toFixed(4)}</td>
+      <td class="num">${r.F1.toFixed(4)}</td>
+      <td class="num">${r.Best_F1.toFixed(4)}</td>
+      <td class="num">${r.Precision.toFixed(3)}</td>
+      <td class="num">${r.Recall.toFixed(3)}</td>
+      <td class="num">${r.MCC.toFixed(3)}</td>
+      <td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td>
+      <td class="num">${r.Train_Time_Sec.toFixed(1)}s</td>
+    </tr>`;
   });
   html += "</tbody>";
   document.getElementById("basic-table").innerHTML = html;
 }
 
-function renderBasicPlots() {
+function renderBasicCharts() {
   if (!window.Plotly) return;
   const regimes = ["Original", "SMOTE", "ADASYN"];
-  const maxByAlg = {};
-  DATA.basic_30.forEach(r => { maxByAlg[r.Algorithm] = Math.max(maxByAlg[r.Algorithm] || 0, r.PR_AUC); });
-  const algs = Object.keys(maxByAlg).sort((a, b) => maxByAlg[a] - maxByAlg[b]);
+  const maxAlg = {};
+  DATA.basic_30.forEach(r => { maxAlg[r.Algorithm] = Math.max(maxAlg[r.Algorithm] || 0, r.PR_AUC); });
+  const algs = Object.keys(maxAlg).sort((a, b) => maxAlg[a] - maxAlg[b]);
 
   const z = algs.map(alg => regimes.map(reg => {
     const m = DATA.basic_30.find(r => r.Algorithm === alg && r.Sampling === reg);
     return m ? Number(m.PR_AUC.toFixed(4)) : 0;
   }));
 
-  Plotly.newPlot("plot-prauc-heatmap", [{
-    type: "heatmap",
-    x: regimes,
-    y: algs,
-    z: z,
-    colorscale: [[0, "#f8fafc"], [0.45, "#99f6e4"], [0.8, "#0f766e"], [1, "#0b1220"]],
+  Plotly.newPlot("plot-heatmap", [{
+    type: "heatmap", x: regimes, y: algs, z,
+    colorscale: [[0, "#f7f5f0"], [0.45, "#b7d3c6"], [0.8, "#2e6f5b"], [1, "#12352a"]],
     zmin: 0, zmax: 0.90,
     text: z.map(row => row.map(v => v.toFixed(4))),
     texttemplate: "%{text}",
     hovertemplate: "<b>%{y}</b> (%{x})<br>PR-AUC: %{z:.4f}<extra></extra>"
   }], {
-    margin: { t: 18, r: 16, b: 42, l: 150 },
-    font: PLOT_FONT,
-    paper_bgcolor: "#ffffff",
-    plot_bgcolor: "#ffffff"
+    margin: { t: 16, r: 16, b: 40, l: 148 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
   }, PLOT_CFG);
 
-  // Prior-Shift F1 Dumbbell/Grouped Comparison for SMOTE
-  const smoteRows = algs.map(a => DATA.basic_30.find(r => r.Algorithm === a && r.Sampling === "SMOTE"));
-  Plotly.newPlot("plot-f1-shift", [
+  // Bespoke Dumbbell / Connected Dot Plot for SMOTE Prior-Shift Calibration Recovery
+  const sm = algs.map(a => DATA.basic_30.find(r => r.Algorithm === a && r.Sampling === "SMOTE"));
+  const shapes = algs.map((a, i) => ({
+    type: "line", x0: sm[i].F1, x1: sm[i].Best_F1, y0: a, y1: a,
+    line: { color: "#cfc8bc", width: 2.5 }
+  }));
+  Plotly.newPlot("plot-dumbbell", [
     {
-      type: "bar", orientation: "h", name: "Default F1 (p >= 0.50)",
-      y: algs, x: smoteRows.map(r => r.F1),
-      marker: { color: "#94a3b8" }
+      type: "scatter", mode: "markers", name: "Default F1 (p ≥ 0.50)",
+      y: algs, x: sm.map(r => r.F1),
+      marker: { color: "#9f2b23", size: 10, line: { color: "#ffffff", width: 1.5 } }
     },
     {
-      type: "bar", orientation: "h", name: "Calibrated Optimal F1",
-      y: algs, x: smoteRows.map(r => r.Best_F1),
-      marker: { color: "#0f766e" }
+      type: "scatter", mode: "markers", name: "Calibrated Optimal F1",
+      y: algs, x: sm.map(r => r.Best_F1),
+      marker: { color: "#1b4d3e", size: 11, symbol: "diamond", line: { color: "#ffffff", width: 1.5 } }
     }
   ], {
-    barmode: "group",
-    margin: { t: 36, r: 16, b: 42, l: 150 },
-    xaxis: { title: "F1-Score (SMOTE Regime)", range: [0, 0.96], gridcolor: "#e2e8f0" },
-    legend: { orientation: "h", y: 1.12 },
-    font: PLOT_FONT,
-    paper_bgcolor: "#ffffff",
-    plot_bgcolor: "#ffffff"
+    shapes,
+    margin: { t: 38, r: 18, b: 44, l: 148 },
+    xaxis: { title: "F1-Score (SMOTE Regime)", range: [0, 0.95], gridcolor: "#efece4" },
+    yaxis: { gridcolor: "#f7f5f0" },
+    legend: { orientation: "h", y: 1.11 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
   }, PLOT_CFG);
 }
 
-function renderDRTableAndPlots() {
-  let html = `<thead><tr><th>#</th><th>DR Pipeline</th><th>Method</th><th class="num">Dims</th><th class="num">PR-AUC</th><th class="num">&Delta; vs 30D</th><th class="num">ROC-AUC</th><th class="num">F1 (0.5)</th><th class="num">Opt-F1</th><th class="num">Opt Cost ($)</th><th class="num">Train (s)</th></tr></thead><tbody>`;
+function switchManifold(key, btn) {
+  document.querySelectorAll("#v-manifolds .seg-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderManifold(key);
+}
+
+function renderManifold(key) {
+  if (!window.Plotly) return;
+  const m = DATA.manifolds[key];
+  Plotly.react("plot-manifold", [
+    {
+      type: "scattergl", mode: "markers", name: "Legitimate (1,200 sample)",
+      x: m.legit_x, y: m.legit_y,
+      marker: { color: "#b5aea2", size: 4.5, opacity: 0.45 }
+    },
+    {
+      type: "scattergl", mode: "markers", name: "Fraud (All 95 holdout)",
+      x: m.fraud_x, y: m.fraud_y,
+      marker: { color: "#9f2b23", size: 8, line: { color: "#ffffff", width: 1 } }
+    }
+  ], {
+    margin: { t: 24, r: 16, b: 44, l: 48 },
+    xaxis: { title: "Embedding Axis 1", gridcolor: "#efece4", zeroline: false },
+    yaxis: { title: "Embedding Axis 2", gridcolor: "#efece4", zeroline: false },
+    legend: { orientation: "h", y: 1.09 },
+    font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+  }, PLOT_CFG);
+}
+
+function renderDRSection() {
+  renderManifold("umap_2d");
+
+  let html = `<thead><tr><th>#</th><th>Pipeline</th><th>Method</th><th class="num">Dims</th><th class="num">PR-AUC</th><th class="num">&Delta; vs 30D</th><th class="num">ROC-AUC</th><th class="num">F1 (0.5)</th><th class="num">Opt F1</th><th class="num">Opt Cost</th><th class="num">Train</th></tr></thead><tbody>`;
   DATA.advanced_dr.forEach((r, i) => {
-    const cls = r.Delta_PR_AUC >= 0 ? "delta-pos" : "delta-neg";
-    html += `<tr><td class="mono">${i + 1}</td><td><strong>${r.Pipeline}</strong></td><td>${r.DR_Method}</td><td class="num">${r.Dimensions}D</td><td class="num"><strong>${r.PR_AUC.toFixed(4)}</strong></td><td class="num ${cls}">${r.Delta_PR_AUC >= 0 ? "+" : ""}${r.Delta_PR_AUC.toFixed(4)}</td><td class="num">${r.ROC_AUC.toFixed(4)}</td><td class="num">${r.F1.toFixed(4)}</td><td class="num">${r.Best_F1.toFixed(4)}</td><td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td><td class="num">${r.Train_Time_Sec.toFixed(1)}</td></tr>`;
+    const cls = r.Delta_PR_AUC >= 0 ? "pos" : "neg";
+    html += `<tr class="${i === 0 ? 'top-row' : ''}">
+      <td class="mono">${i + 1}</td>
+      <td><strong>${r.Pipeline}</strong></td>
+      <td>${r.DR_Method}</td>
+      <td class="num">${r.Dimensions}D</td>
+      <td class="num"><strong>${r.PR_AUC.toFixed(4)}</strong></td>
+      <td class="num ${cls}">${r.Delta_PR_AUC >= 0 ? "+" : ""}${r.Delta_PR_AUC.toFixed(4)}</td>
+      <td class="num">${r.ROC_AUC.toFixed(4)}</td>
+      <td class="num">${r.F1.toFixed(4)}</td>
+      <td class="num">${r.Best_F1.toFixed(4)}</td>
+      <td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td>
+      <td class="num">${r.Train_Time_Sec.toFixed(1)}s</td>
+    </tr>`;
   });
   html += "</tbody>";
   document.getElementById("dr-table").innerHTML = html;
 
-  renderManifoldPlot();
-
   if (window.Plotly) {
-    const topAlgs = [...new Set(DATA.advanced_dr.map(r => r.Algorithm))];
-    const drOrder = ["30D Original", "PCA-15D", "PCA-10D", "UMAP-10D", "UMAP-2D", "t-SNE-2D (Parametric)", "PCA-2D"];
-    const traces = topAlgs.map((alg, idx) => ({
-      type: "bar",
-      name: alg,
-      x: drOrder,
-      y: drOrder.map(dr => {
+    const algs = [...new Set(DATA.advanced_dr.map(r => r.Algorithm))];
+    const order = ["30D Original", "PCA-15D", "PCA-10D", "UMAP-10D", "UMAP-2D", "t-SNE-2D (Parametric)", "PCA-2D"];
+    const traces = algs.map((alg, idx) => ({
+      type: "bar", name: alg, x: order,
+      y: order.map(dr => {
         if (dr === "30D Original") {
           const b = DATA.basic_30.find(r => r.Algorithm === alg && r.Sampling === "Original");
           return b ? b.PR_AUC : 0;
@@ -592,109 +1132,110 @@ function renderDRTableAndPlots() {
         const m = DATA.advanced_dr.find(r => r.Algorithm === alg && r.DR_Method === dr);
         return m ? m.PR_AUC : 0;
       }),
-      marker: { color: PALETTE[idx % PALETTE.length] }
+      marker: { color: SERIES[idx % SERIES.length] }
     }));
-    Plotly.newPlot("plot-dr-bars", traces, {
+    Plotly.newPlot("plot-dr-compare", traces, {
       barmode: "group",
-      margin: { t: 36, r: 16, b: 80, l: 54 },
-      yaxis: { title: "PR-AUC", range: [0, 0.96], gridcolor: "#e2e8f0" },
-      xaxis: { tickangle: -20 },
+      margin: { t: 36, r: 18, b: 68, l: 52 },
+      yaxis: { title: "PR-AUC", range: [0, 0.94], gridcolor: "#efece4" },
+      xaxis: { tickangle: -14 },
       legend: { orientation: "h", y: 1.12 },
-      font: PLOT_FONT,
-      paper_bgcolor: "#ffffff",
-      plot_bgcolor: "#ffffff"
+      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
     }, PLOT_CFG);
   }
 }
 
-function renderManifoldPlot() {
-  if (!window.Plotly) return;
-  const key = document.getElementById("manifold-select").value;
-  const m = DATA.manifolds[key];
-  Plotly.react("plot-manifold", [
-    {
-      type: "scattergl", mode: "markers", name: "Legitimate (1,200 holdout sample)",
-      x: m.legit_x, y: m.legit_y,
-      marker: { color: "#94a3b8", size: 4.5, opacity: 0.42 }
-    },
-    {
-      type: "scattergl", mode: "markers", name: "Fraud (All 95 holdout cases)",
-      x: m.fraud_x, y: m.fraud_y,
-      marker: { color: "#b91c1c", size: 7.5, line: { color: "#ffffff", width: 0.8 } }
-    }
-  ], {
-    margin: { t: 20, r: 16, b: 44, l: 50 },
-    xaxis: { title: "Component 1", gridcolor: "#e2e8f0", zeroline: false },
-    yaxis: { title: "Component 2", gridcolor: "#e2e8f0", zeroline: false },
-    legend: { orientation: "h", y: 1.10 },
-    font: PLOT_FONT,
-    paper_bgcolor: "#ffffff",
-    plot_bgcolor: "#ffffff"
-  }, PLOT_CFG);
+function renderEconomics() {
+  if (window.Plotly) {
+    Plotly.newPlot("plot-pr", DATA.top_curves.map((c, i) => ({
+      type: "scatter", mode: "lines", name: `${c.label} (${c.pr_auc.toFixed(4)})`,
+      x: c.pr_recall, y: c.pr_precision, line: { color: SERIES[i % SERIES.length], width: 2.2 }
+    })), {
+      margin: { t: 16, r: 16, b: 46, l: 52 },
+      xaxis: { title: "Recall", range: [0, 1.02], gridcolor: "#efece4" },
+      yaxis: { title: "Precision", range: [0, 1.02], gridcolor: "#efece4" },
+      legend: { x: 0.02, y: 0.04, bgcolor: "rgba(255,255,255,0.92)", bordercolor: "#e4dfd5", borderwidth: 1 },
+      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+    }, PLOT_CFG);
+
+    const rocTraces = DATA.top_curves.map((c, i) => ({
+      type: "scatter", mode: "lines", name: `${c.label} (${c.roc_auc.toFixed(4)})`,
+      x: c.fpr, y: c.tpr, line: { color: SERIES[i % SERIES.length], width: 2.2 }
+    }));
+    rocTraces.push({ type: "scatter", mode: "lines", name: "No-Skill", x: [0, 1], y: [0, 1], line: { color: "#cfc8bc", dash: "dash", width: 1.3 } });
+    Plotly.newPlot("plot-roc", rocTraces, {
+      margin: { t: 16, r: 16, b: 46, l: 52 },
+      xaxis: { title: "False Positive Rate", range: [0, 1.01], gridcolor: "#efece4" },
+      yaxis: { title: "True Positive Rate", range: [0, 1.02], gridcolor: "#efece4" },
+      legend: { x: 0.42, y: 0.05, bgcolor: "rgba(255,255,255,0.92)", bordercolor: "#e4dfd5", borderwidth: 1 },
+      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+    }, PLOT_CFG);
+
+    const top12 = DATA.basic_30.slice().sort((a, b) => a.Opt_Total_Cost_USD - b.Opt_Total_Cost_USD).slice(0, 12).reverse();
+    Plotly.newPlot("plot-cost", [
+      { type: "bar", orientation: "h", name: "Default 0.50 Cost ($)", y: top12.map(r => r.Variation), x: top12.map(r => r.Total_Cost_USD), marker: { color: "#d8d2c7" } },
+      { type: "bar", orientation: "h", name: "Calibrated Optimal Cost ($)", y: top12.map(r => r.Variation), x: top12.map(r => r.Opt_Total_Cost_USD), marker: { color: "#1b4d3e" } }
+    ], {
+      barmode: "group",
+      margin: { t: 38, r: 24, b: 46, l: 205 },
+      xaxis: { title: "Total Holdout Financial Cost (USD)", gridcolor: "#efece4" },
+      shapes: [{ type: "line", x0: DATA.eda.test_total_fraud_usd, x1: DATA.eda.test_total_fraud_usd, y0: -0.5, y1: 11.5, line: { color: "#9f2b23", width: 1.8, dash: "dash" } }],
+      annotations: [{ x: DATA.eda.test_total_fraud_usd, y: 11.3, text: `No-model exposure ($${Math.round(DATA.eda.test_total_fraud_usd).toLocaleString()})`, showarrow: false, xanchor: "right", font: { color: "#9f2b23", size: 11 } }],
+      legend: { orientation: "h", y: 1.11 },
+      font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
+    }, PLOT_CFG);
+  }
+
+  document.getElementById("fig-grid").innerHTML = FIGURES.map(([file, cap]) => `
+    <figure class="fig-tile" style="margin:0;" onclick="openLightbox('charts/${file}')">
+      <img src="charts/${file}" loading="lazy" alt="${cap}" />
+      <figcaption>${cap}</figcaption>
+    </figure>
+  `).join("");
 }
 
-function renderCurveAndCostPlots() {
-  if (!window.Plotly) return;
-  const prTraces = DATA.top_curves.map((c, i) => ({
-    type: "scatter", mode: "lines", name: `${c.label} (${c.pr_auc.toFixed(4)})`,
-    x: c.pr_recall, y: c.pr_precision, line: { color: PALETTE[i % PALETTE.length], width: 2.2 }
-  }));
-  Plotly.newPlot("plot-pr-curves", prTraces, {
-    margin: { t: 18, r: 16, b: 46, l: 54 },
-    xaxis: { title: "Recall", range: [0, 1.02], gridcolor: "#e2e8f0" },
-    yaxis: { title: "Precision", range: [0, 1.02], gridcolor: "#e2e8f0" },
-    legend: { x: 0.02, y: 0.05, bgcolor: "rgba(255,255,255,0.88)", bordercolor: "#dde3ec", borderwidth: 1 },
-    font: PLOT_FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-  }, PLOT_CFG);
-
-  const rocTraces = DATA.top_curves.map((c, i) => ({
-    type: "scatter", mode: "lines", name: `${c.label} (${c.roc_auc.toFixed(4)})`,
-    x: c.fpr, y: c.tpr, line: { color: PALETTE[i % PALETTE.length], width: 2.2 }
-  }));
-  rocTraces.push({
-    type: "scatter", mode: "lines", name: "Random Baseline",
-    x: [0, 1], y: [0, 1], line: { color: "#94a3b8", dash: "dash", width: 1.2 }
-  });
-  Plotly.newPlot("plot-roc-curves", rocTraces, {
-    margin: { t: 18, r: 16, b: 46, l: 54 },
-    xaxis: { title: "False Positive Rate", range: [0, 1.01], gridcolor: "#e2e8f0" },
-    yaxis: { title: "True Positive Rate", range: [0, 1.02], gridcolor: "#e2e8f0" },
-    legend: { x: 0.42, y: 0.06, bgcolor: "rgba(255,255,255,0.88)", bordercolor: "#dde3ec", borderwidth: 1 },
-    font: PLOT_FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-  }, PLOT_CFG);
-
-  const top12 = DATA.basic_30.slice().sort((a, b) => a.Opt_Total_Cost_USD - b.Opt_Total_Cost_USD).slice(0, 12).reverse();
-  Plotly.newPlot("plot-cost-bars", [
-    {
-      type: "bar", orientation: "h", name: "Default Threshold (0.50) Cost",
-      y: top12.map(r => r.Variation), x: top12.map(r => r.Total_Cost_USD),
-      marker: { color: "#cbd5e1" }
-    },
-    {
-      type: "bar", orientation: "h", name: "Calibrated Optimal Cost ($)",
-      y: top12.map(r => r.Variation), x: top12.map(r => r.Opt_Total_Cost_USD),
-      marker: { color: "#0f766e" }
-    }
-  ], {
-    barmode: "group",
-    margin: { t: 36, r: 24, b: 48, l: 210 },
-    xaxis: { title: "Total Holdout Financial Cost (USD)", gridcolor: "#e2e8f0" },
-    shapes: [{
-      type: "line", x0: DATA.eda.test_total_fraud_usd, x1: DATA.eda.test_total_fraud_usd,
-      y0: -0.5, y1: 11.5, line: { color: "#b91c1c", width: 2, dash: "dash" }
-    }],
-    annotations: [{
-      x: DATA.eda.test_total_fraud_usd, y: 11.2, text: `No-Model Loss ($${Math.round(DATA.eda.test_total_fraud_usd).toLocaleString()})`,
-      showarrow: false, xanchor: "right", font: { color: "#b91c1c", size: 11 }
-    }],
-    legend: { orientation: "h", y: 1.12 },
-    font: PLOT_FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff"
-  }, PLOT_CFG);
+function openLightbox(src) {
+  document.getElementById("lightbox-img").src = src;
+  document.getElementById("lightbox").classList.add("open");
 }
 
-function renderDoc() {
-  const k = document.getElementById("doc-select").value;
-  document.getElementById("doc-content").textContent = DATA.alg_docs[k] || "";
+/* Lightweight clean Markdown-to-HTML formatter for algorithms/*.md */
+function renderMarkdown(md) {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const blocks = md.split(/```(\w*)\n([\s\S]*?)```/g);
+  let out = "";
+  for (let i = 0; i < blocks.length; i++) {
+    if (i % 3 === 0) {
+      const lines = blocks[i].split("\n");
+      let inList = false;
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (!line.trim()) { if (inList) { out += "</ul>"; inList = false; } continue; }
+        if (line.startsWith("### ")) { if (inList) { out += "</ul>"; inList = false; } out += `<h3>${inlineFmt(esc(line.slice(4)))}</h3>`; }
+        else if (line.startsWith("## ")) { if (inList) { out += "</ul>"; inList = false; } out += `<h2>${inlineFmt(esc(line.slice(3)))}</h2>`; }
+        else if (line.startsWith("# ")) { if (inList) { out += "</ul>"; inList = false; } out += `<h1>${inlineFmt(esc(line.slice(2)))}</h1>`; }
+        else if (line.startsWith("> ")) { out += `<blockquote>${inlineFmt(esc(line.slice(2)))}</blockquote>`; }
+        else if (line.startsWith("- ")) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inlineFmt(esc(line.slice(2)))}</li>`; }
+        else if (line === "---") { out += `<hr style="border:none;border-top:1px solid var(--rule);margin:14px 0;" />`; }
+        else { if (inList) { out += "</ul>"; inList = false; } out += `<p>${inlineFmt(esc(line))}</p>`; }
+      }
+      if (inList) out += "</ul>";
+    } else if (i % 3 === 2) {
+      out += `<pre><code>${esc(blocks[i])}</code></pre>`;
+    }
+  }
+  return out;
+}
+function inlineFmt(s) {
+  return s
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function selectDoc(name, btn) {
+  document.querySelectorAll(".doc-nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("doc-prose").innerHTML = renderMarkdown(DATA.alg_docs[name] || "");
 }
 
 fetch("site_data.json").then(r => r.json()).then(d => {
@@ -704,46 +1245,66 @@ fetch("site_data.json").then(r => r.json()).then(d => {
   const bestCost = d.basic_30.slice().sort((a, b) => a.Opt_Total_Cost_USD - b.Opt_Total_Cost_USD)[0];
   const savingsPct = (1 - bestCost.Opt_Total_Cost_USD / d.eda.test_total_fraud_usd) * 100;
 
-  document.getElementById("hdr-model").textContent = `CHAMPION: ${best.Variation.toUpperCase()} (${best.PR_AUC.toFixed(4)})`;
-  document.getElementById("hdr-scope").textContent = `HOLDOUT: ${d.eda.test_rows.toLocaleString()} TXNS / ${d.eda.test_fraud} FRAUDS`;
-
-  document.getElementById("kpi-strip").innerHTML = `
-    <div class="kpi-tile"><div class="kpi-label">Champion 30D PR-AUC</div><div class="kpi-value">${best.PR_AUC.toFixed(4)}</div><div class="kpi-foot">${best.Variation} | Opt-F1 ${best.Best_F1.toFixed(4)}</div></div>
-    <div class="kpi-tile info"><div class="kpi-label">Holdout Loss Saved</div><div class="kpi-value">${savingsPct.toFixed(1)}%</div><div class="kpi-foot">$${Math.round(bestCost.Opt_Total_Cost_USD).toLocaleString()} vs $${Math.round(d.eda.test_total_fraud_usd).toLocaleString()} exposure</div></div>
-    <div class="kpi-tile warn"><div class="kpi-label">Deduplicated Corpus</div><div class="kpi-value">${d.eda.dedup_rows.toLocaleString()}</div><div class="kpi-foot">${d.eda.dedup_fraud} fraud (${d.eda.dedup_fraud_pct}%) | ${d.eda.duplicates_removed.toLocaleString()} dups purged</div></div>
-    <div class="kpi-tile dark"><div class="kpi-label">Top DR Pipeline</div><div class="kpi-value">${bestDr.PR_AUC.toFixed(4)}</div><div class="kpi-foot">${bestDr.Pipeline} (${bestDr.Dimensions}D)</div></div>
+  document.getElementById("ledger-strip").innerHTML = `
+    <div class="ledger-cell">
+      <span class="ledger-lbl">Champion 30D PR-AUC</span>
+      <span class="ledger-num pine">${best.PR_AUC.toFixed(4)}</span>
+      <span class="ledger-meta">${best.Variation} · Opt F1 ${best.Best_F1.toFixed(4)}</span>
+    </div>
+    <div class="ledger-cell">
+      <span class="ledger-lbl">Holdout Loss Reduced</span>
+      <span class="ledger-num">${savingsPct.toFixed(1)}%</span>
+      <span class="ledger-meta">$${Math.round(bestCost.Opt_Total_Cost_USD).toLocaleString()} vs $${Math.round(d.eda.test_total_fraud_usd).toLocaleString()} exposure</span>
+    </div>
+    <div class="ledger-cell">
+      <span class="ledger-lbl">Deduplicated Corpus</span>
+      <span class="ledger-num">${d.eda.dedup_rows.toLocaleString()}</span>
+      <span class="ledger-meta">${d.eda.dedup_fraud} frauds (${d.eda.dedup_fraud_pct}%) · ${d.eda.duplicates_removed.toLocaleString()} dups removed</span>
+    </div>
+    <div class="ledger-cell">
+      <span class="ledger-lbl">Top Compressed Pipeline</span>
+      <span class="ledger-num">${bestDr.PR_AUC.toFixed(4)}</span>
+      <span class="ledger-meta">${bestDr.Pipeline} (${bestDr.Dimensions}D)</span>
+    </div>
   `;
 
-  document.getElementById("feat-grid").innerHTML = KEY_FEATS.map(k =>
-    `<div><label class="fld" for="feat_${k}">${k}</label><input type="number" step="0.01" id="feat_${k}" onchange="scoreCurrent()" /></div>`
-  ).join("");
-  const ps = document.getElementById("preset-select");
-  ps.innerHTML = d.samples.map((s, i) => `<option value="${i}">${s.label} — True: ${s.true_class === 1 ? "FRAUD" : "LEGIT"}</option>`).join("");
-  ps.onchange = () => loadPreset(Number(ps.value));
-  document.getElementById("thresh-range").oninput = e => {
-    document.getElementById("thresh-val").textContent = Number(e.target.value).toFixed(2);
-    scoreCurrent();
-  };
-  loadPreset(0);
+  // Workbench presets & inputs
+  document.getElementById("preset-stack").innerHTML = d.samples.map((s, i) => `
+    <button class="preset-btn ${i === 0 ? 'active' : ''}" onclick="selectPreset(${i})">
+      <span>${s.label}</span>
+      <span class="${s.true_class === 1 ? 'tag-fraud' : 'tag-legit'}">${s.true_class === 1 ? 'Fraud' : 'Legit'}</span>
+    </button>
+  `).join("");
 
+  document.getElementById("feat-list").innerHTML = EDIT_FEATS.map(k => `
+    <div class="feat-item">
+      <label for="in_${k}"><span>${k}</span><span>${k === 'Amount' ? 'USD' : k === 'Time' ? 'sec' : 'PC'}</span></label>
+      <input type="number" step="${k === 'Amount' || k === 'Time' ? '1' : '0.05'}" id="in_${k}" onchange="runScoring()" />
+    </div>
+  `).join("");
+
+  document.getElementById("thresh-slider").oninput = e => {
+    document.getElementById("thresh-readout").textContent = Number(e.target.value).toFixed(2);
+    runScoring();
+  };
+  selectPreset(0);
+
+  // Mini top 5
   const top5 = d.basic_30.slice(0, 5);
-  document.getElementById("top5-mini").innerHTML =
-    `<thead><tr><th>Model Variation</th><th>Regime</th><th class="num">PR-AUC</th><th class="num">Opt-F1</th><th class="num">Opt Thresh</th><th class="num">Opt Cost ($)</th></tr></thead><tbody>` +
-    top5.map(r => `<tr><td><strong>${r.Variation}</strong></td><td><span class="regime-tag reg-${r.Sampling}">${r.Sampling}</span></td><td class="num"><strong>${r.PR_AUC.toFixed(4)}</strong></td><td class="num">${r.Best_F1.toFixed(4)}</td><td class="num">${r.Optimal_Threshold.toFixed(3)}</td><td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td></tr>`).join("") +
+  document.getElementById("mini-top5").innerHTML = `<thead><tr><th>Model Variation</th><th>Regime</th><th class="num">PR-AUC</th><th class="num">Opt F1</th><th class="num">Cutoff</th><th class="num">Holdout Cost</th></tr></thead><tbody>` +
+    top5.map((r, i) => `<tr class="${i === 0 ? 'top-row' : ''}"><td><strong>${r.Variation}</strong></td><td><span class="regime-pill ${r.Sampling}">${r.Sampling}</span></td><td class="num"><strong>${r.PR_AUC.toFixed(4)}</strong></td><td class="num">${r.Best_F1.toFixed(4)}</td><td class="num">${r.Optimal_Threshold.toFixed(3)}</td><td class="num">$${Math.round(r.Opt_Total_Cost_USD).toLocaleString()}</td></tr>`).join("") +
     "</tbody>";
 
   renderBasicTable();
-  renderBasicPlots();
-  renderDRTableAndPlots();
-  renderCurveAndCostPlots();
+  renderBasicCharts();
+  renderDRSection();
+  renderEconomics();
 
-  document.getElementById("charts-gallery").innerHTML = CHART_LIST.map(([f, cap]) =>
-    `<div class="fig-card"><img src="charts/${f}" loading="lazy" alt="${cap}" /><div class="fig-cap">${cap}</div></div>`
+  const docNames = Object.keys(d.alg_docs);
+  document.getElementById("doc-nav").innerHTML = docNames.map((name, i) =>
+    `<button class="doc-nav-btn ${i === 0 ? 'active' : ''}" onclick="selectDoc('${name}', this)">${name}</button>`
   ).join("");
-
-  const ds = document.getElementById("doc-select");
-  ds.innerHTML = Object.keys(d.alg_docs).map(k => `<option value="${k}">${k}</option>`).join("");
-  renderDoc();
+  selectDoc(docNames[0]);
 });
 </script>
 </body>

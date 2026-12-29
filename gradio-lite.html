@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gradio Lite Risk Desk | G140A004 Credit Card Anomaly Detection</title>
+  <title>Gradio Lite — Credit Card Anomaly Detection (G140A004)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500&family=Plus+Jakarta+Sans:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gradio/lite/dist/lite.css" />
   <style>
-    body { margin: 0; background: #f4f6f9; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .hdr { background: #0b1220; color: #f8fafc; padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f766e; font-size: 0.84rem; }
-    .hdr a { color: #5eead4; text-decoration: none; font-weight: 600; font-family: monospace; }
+    body { margin: 0; background: #f7f5f0; color: #161513; font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }
+    .bar { background: #ffffff; border-bottom: 1px solid #cfc8bc; padding: 14px 26px; display: flex; justify-content: space-between; align-items: center; }
+    .bar-title { font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 500; }
+    .bar a { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #1b4d3e; text-decoration: none; border: 1px solid #1b4d3e; padding: 6px 11px; border-radius: 5px; }
+    .bar a:hover { background: #1b4d3e; color: #ffffff; }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <span><strong>CARD ANOMALY RISK DESK</strong> &nbsp;//&nbsp; G140A004_CreditCardAnomalyDetection_122926_AGY (GRADIO-LITE WASM)</span>
-    <a href="index.html">&larr; RETURN TO FULL RISK DESK</a>
+  <div class="bar">
+    <span class="bar-title">Credit Card Anomaly Detection · Gradio Lite</span>
+    <a href="index.html">Back to Risk Workbench</a>
   </div>
   <gradio-lite>
 import json
@@ -44,18 +47,18 @@ def score_tx(preset_label, amount, v17, v14, v12, v10, v11, v4, threshold):
             v = (v - MODEL["amount_center"]) / MODEL["amount_scale"]
         z += w * v
     prob = 1.0 / (1.0 + math.exp(-max(-35.0, min(35.0, z))))
-    verdict = "FRAUD ALERT" if prob >= threshold else "CLEARED (LEGITIMATE)"
-    tier = "CRITICAL" if prob >= 0.85 else ("HIGH" if prob >= 0.50 else ("MODERATE" if prob >= 0.15 else "LOW"))
-    return f"### {verdict} | Fraud Probability: `{prob*100:.2f}%` | Risk Tier: `{tier}` | Threshold: `{threshold:.2f}`"
+    verdict = "Decline / Step-Up Challenge" if prob >= threshold else "Approve Transaction"
+    tier = "Critical" if prob >= 0.85 else ("High" if prob >= 0.50 else ("Moderate" if prob >= 0.15 else "Low"))
+    return f"### {verdict}\n**Fraud Probability:** `{prob*100:.2f}%` · **Risk Tier:** `{tier}` · **Cutoff:** `{threshold:.2f}`"
 
 def load_p(label):
     f = SAMPLE_MAP[label]["features"]
     return f["Amount"], f["V17"], f["V14"], f["V12"], f["V10"], f["V11"], f["V4"]
 
 d0 = SAMPLES[0]["features"]
-with gr.Blocks(title="G140A004 Risk Desk — Gradio Lite") as demo:
-    gr.Markdown("## Credit Card Anomaly Risk Desk (Browser-Side Gradio Lite)")
-    preset = gr.Dropdown(list(SAMPLE_MAP.keys()), value=SAMPLES[0]["label"], label="Holdout Sample Preset")
+with gr.Blocks(title="Credit Card Anomaly Detection — Gradio Lite") as demo:
+    gr.Markdown("## Interactive Browser Scoring (Gradio Lite WebAssembly)")
+    preset = gr.Dropdown(list(SAMPLE_MAP.keys()), value=SAMPLES[0]["label"], label="Holdout Case Preset")
     with gr.Row():
         amt = gr.Number(value=d0["Amount"], label="Amount (USD)")
         v17 = gr.Number(value=d0["V17"], label="V17")
