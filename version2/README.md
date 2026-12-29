@@ -101,10 +101,10 @@ version2/
 │   ├── data_utils.py                  # Deduplication, 80/20 split, RobustScaler, metrics & USD cost
 │   ├── train_basic_30.py              # 30 basic algorithm variations + model_bundle.joblib export
 │   ├── train_advanced_dr.py           # PCA, Parametric t-SNE & UMAP paired with Top 4 models
-│   ├── generate_charts.py             # Generates all 16 publication-grade 300-DPI charts
+│   ├── generate_charts.py             # Generates all 26 warm-editorial 300-DPI charts
 │   ├── build_static_site.py           # Builds editorial static Risk-Desk site (docs/) + firebase.json
-│   ├── generate_pptx.py               # Generates 38-slide Swiss-editorial PowerPoint report
-│   └── generate_docx.py               # Generates technical Word monograph report (.docx)
+│   ├── generate_pptx.py               # Generates 37-slide visual-first editorial PowerPoint report
+│   └── generate_docx.py               # Generates 21-page technical Word report (.docx)
 ├── scripts/
 │   ├── check_env.py                   # Automated 25-package local audit
 │   ├── verify_services.py             # End-to-end verification of FastAPI & Gradio
@@ -168,7 +168,7 @@ python -m src.generate_docx        # Technical DOCX monograph report
 ---
 
 ## 6. Deliverables & Backup
-- **PowerPoint Report**: [`reports/G140A004_CreditCardAnomalyDetection_Report.pptx`](reports/G140A004_CreditCardAnomalyDetection_Report.pptx) (38 high-density editorial slides)
-- **Word Report**: [`reports/G140A004_CreditCardAnomalyDetection_Report.docx`](reports/G140A004_CreditCardAnomalyDetection_Report.docx)
+- **PowerPoint Report**: [`reports/G140A004_CreditCardAnomalyDetection_Report.pptx`](reports/G140A004_CreditCardAnomalyDetection_Report.pptx) (37 visual-first editorial slides, 100% Version 2)
+- **Word Report**: [`reports/G140A004_CreditCardAnomalyDetection_Report.docx`](reports/G140A004_CreditCardAnomalyDetection_Report.docx) (21-page detailed technical companion report with 26 embedded figures)
 - **GitHub Pages Deployment**: Published from `version2/docs/` to `gh-pages` branch
 - **Google Drive Backup (`CreditCardAnomalyDetection_G140A004`)**: Upload `CreditCardAnomalyDetection_G140A004.zip` or run `python scripts/backup_to_gdrive.py` with your OAuth `credentials.json`.

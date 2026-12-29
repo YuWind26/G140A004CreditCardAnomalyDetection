@@ -17,7 +17,7 @@ This repository houses two complete, leakage-free machine learning studies on th
 | **Top Verified Model** | **LightGBM (Supervised)** — `PR-AUC = 0.8578`, `ROC-AUC = 0.9848`, `F1 = 0.8636` (`9.75s`) | **XGBoost (Original)** — `PR-AUC = 0.8305`, `ROC-AUC = 0.9777`, `Opt-F1 = 0.8538`, cuts holdout loss by **`74.1%`** (`$3,823` vs `$14,766`) |
 | **Key Unique Discovery** | Semi-supervised **GMM (`0.6943` PR-AUC, `0.8242` F1)** massively outperforms Isolation Forest (`0.1196`) & Autoencoder (`0.1313`) with zero fraud labels | **SMOTE/ADASYN prior-shift calibration** recovers `+0.40 to +0.71` F1; **UMAP-2D (`0.6377`)** beats linear **PCA-2D (`0.0284`)** by **`22.4×`** on pre-PCA'd `V1–V28` |
 | **Web App & API Serving** | Research scripts & static charts only | Handcrafted editorial **Gradio Risk-Desk (`app.py`)**, typed **FastAPI REST API (`api.py`)**, and live **GitHub Pages** static app (`version2/docs/`) |
-| **Deliverables & Reports** | 13-slide executive teaching PPTX + Markdown EDA & benchmark reports | **38-slide Swiss-editorial PPTX** + **technical Word monograph (`.docx`)** + 7 algorithm Markdown specs + 16 300-DPI charts + Google Drive sync script |
+| **Deliverables & Reports** | 13-slide executive teaching PPTX + Markdown EDA & benchmark reports | **37-slide visual-first editorial PPTX** + **21-page technical Word report (`.docx`)** + 7 algorithm Markdown specs + 26 300-DPI charts + Google Drive archive |
 
 ---
 
@@ -44,7 +44,7 @@ Version 2 expands the study into a **54-pipeline systematic benchmark** and full
   - Best compressed pipeline: `PCA-10D + CatBoost` (`0.7306` PR-AUC). Best 2D pipeline: `UMAP-2D + Extra Trees` (`0.6377` PR-AUC vs. `0.0284` for `PCA-2D`).
 - **Production Stack & Reports**:
   - Live Web App: [https://yuwind26.github.io/G140A004CreditCardAnomalyDetection/](https://yuwind26.github.io/G140A004CreditCardAnomalyDetection/)
-  - Local Gradio Risk Desk (`version2/app.py`), FastAPI REST API (`version2/api.py`), 38-slide PPTX (`version2/reports/G140A004_CreditCardAnomalyDetection_Report.pptx`), and technical DOCX report (`version2/reports/G140A004_CreditCardAnomalyDetection_Report.docx`).
+  - Local Gradio Risk Desk (`version2/app.py`), FastAPI REST API (`version2/api.py`), 37-slide PPTX (`version2/reports/G140A004_CreditCardAnomalyDetection_Report.pptx`), and 21-page DOCX report (`version2/reports/G140A004_CreditCardAnomalyDetection_Report.docx`).
 
 ![Version 2 PR-AUC Matrix](version2/results/charts/04_basic30_prauc_heatmap.png)
 
